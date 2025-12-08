@@ -33,7 +33,7 @@ font = JetBrainsMono NF Medium 9
 line_height = 0
 
 markup = full
-format = "<span size='xx-large' font_desc='Fira Code Regular 9' weight='bold' foreground='#7aa2f7'>%s</span>\n%b"
+format = "<span size='xx-large' font_desc='Atkinson Hyperlegible 11' weight='bold' foreground='#7aa2f7'>%s</span>\n%b"
 alignment = center
 vertical_alignment = center
 

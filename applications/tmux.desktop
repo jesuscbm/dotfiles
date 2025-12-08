@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=TMux
+GenericName=Terminal Multiplexer
+Comment=Runs in kitty
+Icon=term
+Exec=kitty --class tmux-term -e launchtmux
+Terminal=false
+Categories=Terminal;Utility
+Keywords=terminal

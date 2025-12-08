@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Superfighters Deluxe
+Comment=Play this game on Steam
+Exec=steam steam://rungameid/855860
+Icon=steam_icon_855860
+Terminal=false
+Type=Application
+Categories=Game;

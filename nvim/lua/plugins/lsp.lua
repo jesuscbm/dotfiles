@@ -15,6 +15,18 @@ return {
 			"hrsh7th/cmp-nvim-lsp",
 		},
 	},
+	{
+		"WhoIsSethDaniel/mason-tool-installer.nvim",
+		config = function()
+			require("mason-tool-installer").setup({
+				ensure_installed = {
+					"lua-language-server",
+					"vim-language-server",
+					-- tus otras herramientas
+				},
+			})
+		end,
+	},
 	{ -- Autoformat
 		"stevearc/conform.nvim",
 		event = { "BufWritePre" },
@@ -276,8 +288,7 @@ return {
 					settings = {
 						showtodos = true,
 						completefunctioncalls = true,
-						analysisexcludedfolders = {
-						},
+						analysisexcludedfolders = {},
 						renamefileswithclasses = "prompt",
 						updateimportsonrename = true,
 						enablesnippets = true,
@@ -300,6 +311,26 @@ return {
 				-- 	end,
 				-- },
 			})
+		end,
+	},
+	{
+		"chomosuke/typst-preview.nvim",
+		lazy = false, -- or ft = 'typst'
+		version = "1.*",
+		opts = {}, -- lazy.nvim will implicitly calls `setup {}`
+	},
+	{
+		"lervag/vimtex",
+		lazy = false, -- we don't want to lazy load VimTeX
+		-- tag = "v2.15", -- uncomment to pin to a specific release
+		init = function()
+			-- VimTeX configuration goes here, e.g.
+			vim.g.vimtex_view_method = "zathura"
+			-- Evita que VimTeX limpie la consola al salir, manteniendo errores visibles si los hay
+			vim.g.vimtex_quickfix_mode = 0
+
+			-- Opcional: Mapeos locales para compilar rápido
+			vim.keymap.set("n", "<leader>ll", ":VimtexCompile<CR>", { silent = true, desc = "LaTeX Compile" })
 		end,
 	},
 }

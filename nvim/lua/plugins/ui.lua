@@ -9,9 +9,19 @@ return {
 	{
 		"nvim-treesitter/nvim-treesitter",
 		build = ":TSUpdate",
-		disable = { "latex" },
-		enable = true,
-
+		opts = {
+			ensure_installed = { "c", "lua", "vim", "vimdoc", "query", "bash", "markdown" },
+			-- auto_install = true,
+			highlight = {
+				enable = true,
+				-- THIS is the correct place
+				disable = { "latex", "tex", "bibtex" },
+				additional_vim_regex_highlighting = { "latex", "tex" },
+			},
+		},
+		config = function(_, opts)
+			require("nvim-treesitter.configs").setup(opts)
+		end,
 	},
 	-- UI enhancements
 	{
@@ -40,7 +50,7 @@ return {
 			end
 			require("ufo").setup({
 				provider_selector = function(bufnr, filetype, buftype)
-					return { 'lsp', 'indent' }
+					return { "lsp", "indent" }
 				end,
 				open_fold_hl_timeout = 0, -- Disables highlighting on unfold
 			})

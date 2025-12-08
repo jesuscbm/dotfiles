@@ -49,6 +49,9 @@ bspc config pointer_action3 resize_corner
 
 polybar top-bar &
 
+# Use clipmenu for menu of clipboard
+clipmenud &
+
 # Launch xsettingsd
 command -v xsettingsd >/dev/null && xsettingsd --config="${HOME}/.config/polybar/src/config/xsettingsd" >/dev/null 2>&1 &
 

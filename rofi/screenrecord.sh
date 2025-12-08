@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 RECORD_PID_FILE="/tmp/screenrec.pid"
-RESOLUTION="1366x768"
+RESOLUTION="1920x1080"
 FPS="30"
 VIDEO_OUTPUT_DIR="$HOME/Videos"
 IMAGE_OUTPUT_DIR="$HOME/Pictures/Screenshots"

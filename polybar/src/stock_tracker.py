@@ -12,12 +12,25 @@ Inspired in: Polystock by Zachary Ashen. His is great I just don't like yahoo_fi
 import argparse
 import yfinance as yf
 
+import yfinance as yf
+
 def printTicker(ticker: str):
     stock = yf.Ticker(ticker)
-    data = stock.history(period="2d", interval="1d")
-    prev_close, close = data["Close"].iloc[-2], data["Close"].iloc[-1]
-    # price = stock.info["regularMarketPrice"]
-    percent = ((close - prev_close) / prev_close) * 100
+    
+    info = stock.info
+    price = info.get('regularMarketPrice')
+    prev_close = info.get('previousClose')
+
+    if price is None or prev_close is None:
+        return
+        
+    # Evitar división por cero
+    if prev_close == 0:
+        print(f"%{{F#7dcfff}} {ticker}: (NaN) %{{F-}}", end=" ")
+        return
+
+    percent = ((price - prev_close) / prev_close) * 100
+
     # Colors are my palette's. Icons are Material Design Icon's
     if percent > 0:
         print(f"%{{F#9ece6a}} {ticker}: {percent:.2f}% %{{F-}}", end="")
@@ -37,9 +50,17 @@ if args.tickers is None:
 
 tickers = args.tickers
 
+# data = yf.download(tickers, period="1d", interval="1d", progress=False, auto_adjust=False)
+# if data is None or data.empty:
+#     print(f"%{{F#7dcfff}}%{{F-}}")
+#     exit(1)
+
+# print(data)
+
 for ticker in tickers:
     try:
         printTicker(ticker)
     except Exception as e:
+        print(e)
         print(f"%{{F#7dcfff}}%{{F-}}")
         exit(1)

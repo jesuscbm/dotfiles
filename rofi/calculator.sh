@@ -5,6 +5,6 @@ text=$((dmenu -nb \#1a1b26 -nf \#c0caf5 -sb \#bb9af7 -sf \#15161e -i -fn 'FiraCo
 if [ -z "$text" ]; then
     exit 1
 fi
-text=$(printf "%.2f\n" "$text")
+text=$(printf "%.4f\n" "$text")
 
 notify-send "Calculator" "$text" -r 72364
