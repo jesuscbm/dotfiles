@@ -1,8 +1,0 @@
-[Desktop Entry]
-Name=Zero-K
-Comment=Play this game on Steam
-Exec=steam steam://rungameid/334920
-Icon=steam_icon_334920
-Terminal=false
-Type=Application
-Categories=Game;

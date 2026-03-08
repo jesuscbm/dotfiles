@@ -66,7 +66,7 @@ done
 # 4. Final tweaks
 
 echo "Putting some custom commands..."
-mv ".custom_commands" -t "$HOME"
+cp -r ".custom_commands" -t "$HOME"
 
 echo "Updating font cache..."
 fc-cache -fv &> /dev/null
@@ -76,14 +76,23 @@ if [[ "$SHELL" != "/bin/zsh" ]]; then
     chsh -s /bin/zsh
 fi
 
-echo "Configuring LightDM Greeter..."
-if [ -f /etc/lightdm/lightdm.conf ]; then
-    sudo cp /etc/lightdm/lightdm.conf /etc/lightdm/lightdm.conf.bak
+echo "Configuring LightDM..."
 
-    sudo sed -i 's/^#?greeter-session=.*/greeter-session=lightdm-mini-greeter/' /etc/lightdm/lightdm.conf
-    sudo sed -i 's/^#?user-session=.*/user-session=bspwm/' /etc/lightdm/lightdm.conf
+# Create the configuration directory if it doesn't exist
+sudo mkdir -p /etc/lightdm/lightdm.conf.d
+
+# Write the config strictly to a new file.
+# This forces the settings regardless of what's in lightdm.conf
+echo "[Seat:*]
+greeter-session=lightdm-mini-greeter
+user-session=bspwm" | sudo tee /etc/lightdm/lightdm.conf.d/50-custom.conf > /dev/null
+
+GREETER_CONF="/etc/lightdm/lightdm-mini-greeter.conf"
+
+if [ -f "$GREETER_CONF" ]; then
+    sudo sed -i "s/^\s*user\s*=.*/user = $USER/" "$GREETER_CONF"
 else
-    echo "/etc/lightdm/lightdm.conf not found. You may need to configure the greeter manually."
+    echo "$GREETER_CONF not found. Skipping user setup."
 fi
 
 echo "Enabling LightDM..."

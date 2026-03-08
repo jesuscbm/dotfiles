@@ -232,3 +232,5 @@ export NVM_DIR="$HOME/.nvm"
 #     fi
 #     echo
 # fi
+
+[ -f ~/.fzf.bash ] && source ~/.fzf.bash

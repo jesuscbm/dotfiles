@@ -1,0 +1,13 @@
+return {
+    "nanozuki/tabby.nvim",
+    event = "VimEnter",
+    dependencies = "nvim-tree/nvim-web-devicons",
+    config = function()
+        require("tabby").setup({
+            preset = "active_wins_at_tail",
+            -- QoL keymaps to move between tabs quickly
+            vim.keymap.set("n", "<S-h>", ":tabprevious<CR>", { noremap = true, silent = true }),
+            vim.keymap.set("n", "<S-l>", ":tabnext<CR>", { noremap = true, silent = true }),
+        })
+    end,
+}

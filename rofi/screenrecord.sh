@@ -8,7 +8,7 @@ IMAGE_OUTPUT_DIR="$HOME/Pictures/Screenshots"
 
 start_recording() {
     mkdir -p "$VIDEO_OUTPUT_DIR"
-    filename="$VIDEO_OUTPUT_DIR/recording_$(date +%d-%m-%y_%H:%M:%S)"
+    filename="$VIDEO_OUTPUT_DIR/recording_$(date +%y-%m-%d_%H:%M:%S)"
     sep=""
     i=""
     while [ -e "$filename$sep$i.mp4" ]; do
@@ -37,18 +37,18 @@ stop_recording() {
 take_screenshot() {
     IMAGE_OUTPUT_DIR="$HOME/Pictures/Screenshots"
 
-    filename="$IMAGE_OUTPUT_DIR/screenshot_$(date +%d-%m-%y_%H:%M:%S)"
+    filename="$IMAGE_OUTPUT_DIR/screenshot_$(date +%y-%m-%d_%H:%M:%S)"
     sep=""
     i=""
     while [ -e "$filename$sep$i.png" ]; do
         sep="#"
-        [ -n $i ] && i=$(( $i + 1 ))
-        [ -z $i ] && i=1
+        [ -n "$i" ] && i=$(( i + 1 ))
+        [ -z "$i" ] && i=1
     done
     filename="$filename$sep$i.png"
 
     sleep 0.1
-    scrot "$@" "$filename" && xclip -selection clipboard -t image/png "$filename" 
+    scrot "$@" "$filename" && xclip -selection clipboard -t image/png "$filename"
     notify-send -i "$filename" "Screenshot" "Screenshot saved to $filename and copied to clipboard" -r 923
 }
 

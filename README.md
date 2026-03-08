@@ -19,6 +19,8 @@ The dotfiles include an installation script. This script has been tested in an A
 ./install.sh
 ```
 
+This script will not entirely install the RICE, as the icons, wallpapers and some other external resources don't belong to me.
+
 ## Included
 
 - Battery notifications

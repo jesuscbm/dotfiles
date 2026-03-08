@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Balatro Balátrez
+GenericName=Card Game
+Comment=Lo puedo dejar cuando quiera
+Icon=heart
+Exec=/usr/bin/love /home/jesus/Documents/Balatro.love
+Terminal=false
+Categories=Games
+Keywords=cards;game

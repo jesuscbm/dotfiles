@@ -1,7 +1,7 @@
 # zmodload zsh/zprof
 # Clone zcomet if necessary
 if [[ ! -f ${ZDOTDIR:-${HOME}}/.zcomet/bin/zcomet.zsh ]]; then
-  command git clone https://github.com/agkozak/zcomet.git ${ZDOTDIR:-${HOME}}/.zcomet/bin
+    command git clone https://github.com/agkozak/zcomet.git ${ZDOTDIR:-${HOME}}/.zcomet/bin
 fi
 source ${ZDOTDIR:-${HOME}}/.zcomet/bin/zcomet.zsh
 
@@ -10,9 +10,9 @@ LSCOLORS=$(vivid generate tokyonight-night)
 
 autoload -Uz compinit
 if [[ -n ${ZDOTDIR}/.zcompdump(#qN.mh+24) ]]; then
-	compinit;
+    compinit;
 else
-	compinit -C;
+    compinit -C;
 fi;
 # cmp opts
 zstyle ':completion:*' menu select # tab opens cmp menu
@@ -86,24 +86,9 @@ precmd() {
     PS1_INCOGNITO="$(if [[ -z $HISTFILE ]]; then echo "%F{$THIRDBGCOLOR} 󰗹%f"; fi)"
     NEWLINE=$'\n'
 
-    PROMPT=${debian_chroot:+($debian_chroot)}$PS1_NAME%F{015}%F{$SECONDBGCOLOR}%K{$THIRDBGCOLOR}%f%F{$THIRDFGCOLOR}$PS1_BRANCH%f%k%F{$THIRDBGCOLOR}%f$PS1_INCOGNITO$NEWLINE$PS1_STATUS%F{cyan}󰅂%f\ 
+    PROMPT=${debian_chroot:+($debian_chroot)}$PS1_NAME%F{015}%F{$SECONDBGCOLOR}%K{$THIRDBGCOLOR}%f%F{$THIRDFGCOLOR}$PS1_BRANCH%f%k%F{$THIRDBGCOLOR}%f$PS1_INCOGNITO$NEWLINE$PS1_STATUS%F{cyan}󰅂%f\
 
-    JOBS="%F{117}Jobs: %j %f"
-
-    BATLEVEL=$(cat /sys/class/power_supply/BAT0/capacity)
-    if [ "$BATLEVEL" -ge 60 ]; then
-	BATCOLOR=cyan
-    elif [ "$BATLEVEL" -ge 40 ]; then
-	BATCOLOR=green
-    elif [ "$BATLEVEL" -ge 20 ]; then
-	BATCOLOR=yellow
-    else
-	BATCOLOR=red
-    fi
-    BATTERY=%F{$BATCOLOR}Battery:\ $BATLEVEL%%%f 
-
-    RPROMPT=$(if [[ $COLUMNS -ge 60 ]]; then echo $JOBS$BATTERY; fi)
-}
+    }
 setopt PROMPT_SUBST
 setopt TRANSIENT_RPROMPT
 
@@ -164,9 +149,9 @@ ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=2"
 #
 # if [[ $COLUMNS -ge 70 ]]; then
 # 	#    if [[ $(($RANDOM % 2 )) -eq 1 ]]; then
-# 	# fortune | tr '\n' ' ' | cowsay -f $selection   
+# 	# fortune | tr '\n' ' ' | cowsay -f $selection
 # 	#    else
-# 	# fortune | tr '\n' ' ' | cowthink -f $selection   
+# 	# fortune | tr '\n' ' ' | cowthink -f $selection
 # 	#    fi
 #     fastfetch
 #     echo

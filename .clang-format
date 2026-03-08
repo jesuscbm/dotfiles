@@ -1,4 +1,4 @@
-BasedOnStyle:  Google
+BasedOnStyle: Google
 Language: Cpp
 ColumnLimit: 100
 IndentWidth: 4
@@ -7,13 +7,13 @@ UseTab: Always
 IndentCaseLabels: false
 BreakBeforeBraces: Custom
 AlignEscapedNewlinesLeft: false
-AllowShortFunctionsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: true
 AlignTrailingComments: true
 SpacesBeforeTrailingComments: 2
 PenaltyReturnTypeOnItsOwnLine: 200
-AllowAllParametersOfDeclarationOnNextLine: false
-AllowShortIfStatementsOnASingleLine: false
-AllowShortLoopsOnASingleLine: false
+AllowAllParametersOfDeclarationOnNextLine: true
+AllowShortIfStatementsOnASingleLine: true
+AllowShortLoopsOnASingleLine: true
 BinPackParameters: true
 BreakBeforeBinaryOperators: true
 BreakBeforeTernaryOperators: true
@@ -25,26 +25,26 @@ AlwaysBreakTemplateDeclarations: No
 AlignEscapedNewlines: DontAlign
 BinPackArguments: true
 BraceWrapping:
-  AfterClass:      false
+  AfterClass: false
   AfterControlStatement: false
-  AfterEnum:       false
-  AfterFunction:   true
+  AfterEnum: false
+  AfterFunction: true
   AfterObjCDeclaration: false
-  AfterStruct:     false
-  AfterUnion:      false
-  BeforeCatch:     false
-  BeforeElse:      false
-  IndentBraces:    false
+  AfterStruct: false
+  AfterUnion: false
+  BeforeCatch: false
+  BeforeElse: false
+  IndentBraces: false
 PointerAlignment: Right
 SortIncludes: true
 Cpp11BracedListStyle: false
 IncludeCategories:
-  - Regex:           '<[/[:alnum:].]+>'
-    Priority:        0
-  - Regex:           '^"(nvim|vim)/'
-    Priority:        1
-    SortPriority:    1
-    CaseSensitive:   false
+  - Regex: "<[/[:alnum:].]+>"
+    Priority: 0
+  - Regex: '^"(nvim|vim)/'
+    Priority: 1
+    SortPriority: 1
+    CaseSensitive: false
 AlignConsecutiveMacros: AcrossEmptyLines
 IndentPPDirectives: AfterHash
 SpaceBeforeParens: ControlStatementsExceptControlMacros
