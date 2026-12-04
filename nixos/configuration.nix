@@ -23,12 +23,21 @@
         efiBootloaderId = "GRUB";
       }];
       useOSProber = true; # adds Windows to the menu
+      theme = pkgs.callPackage ./grub/theme.nix { }; # synthwave + palette, see grub/theme.nix
+      splashImage = null;
+      gfxmodeEfi = "1920x1080";
       configurationLimit = 15;
     };
     # The menu only shows after the GRUB passphrase, so this is pure waiting. Any key stops it.
     timeout = 2;
   };
   boot.kernelPackages = pkgs.linuxPackages_latest;
+  # Text consoles (Ctrl+Alt+F2...) in the desktop palette instead of stock VGA colours.
+  console.colors = let p = builtins.fromJSON (builtins.readFile ../dms/theme.json); in
+    map (c: builtins.substring 1 6 c) (with p; [
+      background error secondary warning primary tertiary info surfaceText
+      outline error secondary warning primary onPrimaryContainer tertiary "#ffffff"
+    ]);
   time.hardwareClockInLocalTime = true; # Windows keeps the RTC in local time
 
   # One passphrase per boot: GRUB asks for it to read /boot (inside the encrypted root), and the

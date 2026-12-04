@@ -25,7 +25,8 @@ The old Arch + bspwm + polybar setup lives on in the [`arch-bspwm-final`](../../
 
 Configs are plain files linked into `~/.config` with `mkOutOfStoreSymlink`, so editing them
 takes effect right away. Nix only decides *what is installed*, not how each app is configured.
-The exceptions are generated from `dms/theme.json` at rebuild: the Qt colour scheme and rmpc's theme.
+The exceptions are generated from `dms/theme.json` at rebuild: Qt, rmpc, bat, Telegram
+(`home/themes/`), the GRUB menu (`nixos/grub/`) and the text console.
 
 ## Usage
 

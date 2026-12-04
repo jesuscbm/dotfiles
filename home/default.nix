@@ -72,6 +72,9 @@ in
     # LibreWolf theme. Profile restored from Arch (~/.librewolf) into the XDG location this build uses.
     ".config/librewolf/librewolf/t7i8srxj.default-default/chrome".source = link "librewolf/chrome";
     ".config/librewolf/librewolf/t7i8srxj.default-default/user.js".source = link "librewolf/user.js";
+    # Telegram only reads .tdesktop-theme files; apply once from the app (see themes/telegram.nix).
+    ".local/share/telegram-themes/purple.tdesktop-theme".source =
+      pkgs.callPackage ./themes/telegram.nix { } palette;
   };
 
   # One purple palette everywhere: ~/dotfiles/dms/theme.json. Dux Shell generates the colour
@@ -95,6 +98,7 @@ in
     # rmpc: config and hook stay live-linked; the theme is generated from the palette.
     "rmpc/config.ron".source = link "rmpc/config.ron";
     "rmpc/notify".source = link "rmpc/notify";
+    "Vencord/themes/square.css".source = ./themes/discord-square.css; # enabled in vencordThemes below
     "rmpc/themes/purple.ron".text = builtins.replaceStrings
       (map (k: "@${k}@") (builtins.attrNames palette))
       (builtins.attrValues palette)
@@ -138,7 +142,7 @@ in
     sgt-puzzles # .custom_commands/menu-puzzles
 
     # shell & CLI
-    neovim tree-sitter ripgrep fd fzf eza bat zoxide jq tealdeer ncdu tmux trash-cli
+    neovim tree-sitter ripgrep fd fzf eza zoxide jq tealdeer ncdu tmux trash-cli
     vivid fastfetch btop nix-output-monitor
     yt-dlp ffmpeg mpv rmpc mpc pandoc typst mdcat hyperfine rclone
 
@@ -154,7 +158,8 @@ in
 
     # apps
     librewolf chromium tor-browser thunderbird aerc halloy
-    telegram-desktop signal-desktop zapzap discord slack spotify
+    telegram-desktop signal-desktop zapzap slack spotify
+    (discord.override { withVencord = true; }) # Vencord loads the palette themes below
     keepassxc bitwarden-desktop veracrypt localsend scrcpy transmission_4
     libreoffice calibre anki pdfarranger gimp shotcut openshot-qt obs-studio musescore wikiman
     prismlauncher love # love runs Balatro
@@ -164,6 +169,25 @@ in
     (callPackage ../pkgs/quantumlauncher.nix { })
     (callPackage ../pkgs/metrolist.nix { })
   ];
+
+  # ---------- Apps with their own theme formats, all from the same palette ----------
+  # bat: generated .tmTheme (home-manager rebuilds bat's theme cache).
+  programs.bat = {
+    enable = true;
+    config.theme = "purple";
+    themes.purple.src = pkgs.writeText "purple.tmTheme" (import ./themes/bat.nix palette);
+  };
+
+  # Discord: Dux Shell already writes Vencord/themes/dank-discord.css (colours); square.css adds
+  # the 2px corners. Vencord owns settings.json, so the two are switched on there by merging,
+  # not by replacing the file. Restart Discord after a rebuild for it to notice.
+  home.activation.vencordThemes = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    f=${config.xdg.configHome}/Vencord/settings/settings.json
+    run mkdir -p "$(dirname "$f")"
+    [ -s "$f" ] || echo '{}' > "$f"
+    ${pkgs.jq}/bin/jq '.enabledThemes = ((.enabledThemes // []) + ["dank-discord.css", "square.css"] | unique)' "$f" > "$f.tmp" \
+      && run mv "$f.tmp" "$f"
+  '';
 
   programs.home-manager.enable = true;
 }

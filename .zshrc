@@ -93,7 +93,7 @@ precmd() {
     elif (( COLUMNS >= 60 )) && __branch=$(git branch --show-current 2>/dev/null); then printf -v PS1_BRANCH " %s" $__branch
     elif (( COLUMNS >= 60 )); then PS1_BRANCH="󰥔 %T"; fi
 
-    if (( EXIT_STT == 0 )); then PS1_STATUS="%F{$OKCOLOR} 󰣇 %f"; else PS1_STATUS="%F{$ERRORCOLOR} 󰣇 %f"; fi
+    if (( EXIT_STT == 0 )); then PS1_STATUS="%F{$OKCOLOR}  %f"; else PS1_STATUS="%F{$ERRORCOLOR}  %f"; fi
 
     PS1_INCOGNITO=; [[ -z $HISTFILE ]] && PS1_INCOGNITO="%F{$THIRDBGCOLOR} 󰗹%f"
     NEWLINE=$'\n'
