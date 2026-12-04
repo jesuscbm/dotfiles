@@ -5,6 +5,8 @@ with **Dux Shell** for the bar, launcher, notifications and lock screen. One pur
 everywhere: `dms/theme.json` is the only palette, and the shell generates the GTK, kitty and niri
 colours from it.
 
+![niri with fastfetch and rmpc](./media/desktop.png)
+
 The old Arch + bspwm + polybar setup lives on in the [`arch-bspwm-final`](../../tree/arch-bspwm-final) tag.
 
 ## Layout

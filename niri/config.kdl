@@ -50,11 +50,54 @@ layout {
         proportion 1.0
     }
     // Colours come from dms/colors.kdl (generated from ~/dotfiles/dms/theme.json).
-    focus-ring { width 2; }
+    // Gradient overrides the solid colour from dms/colors.kdl: primary -> tertiary of theme.json,
+    // laid out across the whole view so it shifts slightly as windows scroll.
+    focus-ring {
+        width 2
+        active-gradient from="#9d7cd8" to="#c7b2f0" angle=135 relative-to="workspace-view"
+    }
     border { off; }
 }
 
 prefer-no-csd
+
+// Quiet window animations: open fades in from 96% with a 6px rise and a faint purple tint that
+// clears; close is the same, shorter and reversed. Shaders get the window as a texture.
+animations {
+    window-open {
+        duration-ms 240
+        curve "ease-out-expo"
+        custom-shader r"
+            vec4 open_color(vec3 coords_geo, vec3 size_geo) {
+                float p = niri_clamped_progress;
+                float scale = mix(0.96, 1.0, p);
+                vec3 coords = vec3((coords_geo.xy - 0.5) / scale + 0.5, 1.0);
+                coords.y -= (1.0 - p) * 6.0 / size_geo.y;
+                if (coords.x < 0.0 || coords.x > 1.0 || coords.y < 0.0 || coords.y > 1.0)
+                    return vec4(0.0);
+                vec4 color = texture2D(niri_tex, (niri_geo_to_tex * coords).st);
+                color.rgb = mix(color.rgb, vec3(0.616, 0.486, 0.847) * color.a, 0.18 * (1.0 - p));
+                return color * p;
+            }
+        "
+    }
+    window-close {
+        duration-ms 160
+        curve "ease-out-quad"
+        custom-shader r"
+            vec4 close_color(vec3 coords_geo, vec3 size_geo) {
+                float p = niri_clamped_progress;
+                float scale = mix(1.0, 0.97, p);
+                vec3 coords = vec3((coords_geo.xy - 0.5) / scale + 0.5, 1.0);
+                if (coords.x < 0.0 || coords.x > 1.0 || coords.y < 0.0 || coords.y > 1.0)
+                    return vec4(0.0);
+                vec4 color = texture2D(niri_tex, (niri_geo_to_tex * coords).st);
+                color.rgb = mix(color.rgb, vec3(0.616, 0.486, 0.847) * color.a, 0.18 * p);
+                return color * (1.0 - p);
+            }
+        "
+    }
+}
 screenshot-path "~/Pictures/Screenshots/%Y-%m-%d_%H-%M-%S.png"
 
 window-rule {
@@ -159,8 +202,8 @@ binds {
     XF86MonBrightnessDown allow-when-locked=true { spawn "dms" "ipc" "call" "brightness" "decrement" "5" ""; }
 
     Print       { screenshot; }
-    Shift+Print { screenshot-window; }
-    Ctrl+Print  { screenshot-screen; }
+    Shift+Print { screenshot-screen; }
+    Ctrl+Print  { spawn-sh "~/.custom_commands/menu-capture"; } // screenshots, colour picker, recording
 
     Mod+Shift+E { quit; }
     Mod+Shift+P { power-off-monitors; }

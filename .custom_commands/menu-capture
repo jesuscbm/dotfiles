@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Ctrl+Print: capture menu (Wayland port of the old rofi screenrecord.sh).
+# Screenshots and the colour picker are niri's own (saved to ~/Pictures/Screenshots and copied);
+# recording goes through the bar's screenRecorder plugin (gpu-screen-recorder), so the bar
+# shows the red indicator and its stop button works too. Videos: ~/Videos/Screencasting.
+
+shots=~/Pictures/Screenshots
+
+# niri saves screenshots itself but stays silent: wait for the new file, then notify with it.
+notify_new_shot() {
+    local since; since=$(date +%s)
+    for _ in $(seq 1 600); do # up to 60 s, enough for an interactive selection
+        f=$(find "$shots" -maxdepth 1 -name '*.png' -newermt "@$since" -print -quit 2>/dev/null)
+        if [ -n "$f" ]; then
+            notify-send -a Screenshot -i "$f" "Screenshot" "Saved and copied to clipboard" -r 923
+            return
+        fi
+        sleep 0.1
+    done
+}
+
+recorder() { dms ipc call screenRecorder "$@" >/dev/null; }
+
+if pgrep -f '^gpu-screen-recorder' >/dev/null; then
+    menu="Stop recording\nPause / resume recording"
+else
+    menu="Region screenshot\nWindow screenshot\nScreen screenshot\nPick colour\nRecord\nRecord with voice"
+fi
+
+choice=$(echo -e "$menu" | dms dmenu --no-custom -l 6 -p "Capture") || exit 1
+
+case "$choice" in
+    "Region screenshot") niri msg action screenshot --show-pointer false; notify_new_shot ;;
+    "Window screenshot") niri msg action screenshot-window; notify_new_shot ;;
+    "Screen screenshot") niri msg action screenshot-screen --show-pointer false; notify_new_shot ;;
+    "Pick colour")
+        hex=$(niri msg pick-color | grep -oiE '#[0-9a-f]{6}') || exit 1
+        wl-copy "$hex"
+        notify-send -a "Colour picker" "$hex" "<span background='$hex'>        </span>  copied to clipboard" -r 923 ;;
+    "Record")            recorder setAudioMode system;      recorder startRecording ;;
+    "Record with voice") recorder setAudioMode both_merged; recorder startRecording ;;
+    "Stop recording")    recorder stopRecording ;;
+    "Pause / resume recording") recorder togglePause ;;
+esac

@@ -138,6 +138,7 @@ in
   home.packages = with pkgs; [
     # desktop (niri and Dux Shell come from the system config)
     kitty libnotify wl-clipboard
+    glib # gdbus: the bar's screen recorder checks the ScreenCast portal with it
     imv zathura pavucontrol playerctl brightnessctl
     sgt-puzzles # .custom_commands/menu-puzzles
 
@@ -161,7 +162,7 @@ in
     telegram-desktop signal-desktop zapzap slack spotify
     (discord.override { withVencord = true; }) # Vencord loads the palette themes below
     keepassxc bitwarden-desktop veracrypt localsend scrcpy transmission_4
-    libreoffice calibre anki pdfarranger gimp shotcut openshot-qt obs-studio musescore wikiman
+    libreoffice calibre anki pdfarranger gimp shotcut openshot-qt musescore wikiman
     prismlauncher love # love runs Balatro
     irssi kcc
     # not in nixpkgs, packaged in ../pkgs (bump with pkgs/update). QuantumLauncher keeps its

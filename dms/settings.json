@@ -43,7 +43,7 @@
       "barInsetPadding": -1,
       "barLengthPadding": 0,
       "barLengthMode": "percent",
-      "barLengthPercent": 90,
+      "barLengthPercent": 100,
       "bottomGap": 0,
       "attachToScreenEdge": false,
       "followInterfaceStyle": true,

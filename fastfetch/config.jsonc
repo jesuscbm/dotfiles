@@ -7,7 +7,10 @@
     "height": 12,
   },
   "display": {
+    // Section colours are dms/theme.json purples (primary, secondary, tertiary, onPrimaryContainer)
+    // as hex: the terminal's ANSI yellow/magenta/green don't map to purples in this palette.
     "separator": " ",
+    "color": { "keys": "38;2;157;124;216", "title": "38;2;157;124;216" }, // primary, as an ANSI code
     "constants": [
       "┏━━━━━━━━━", // {$1}
     ],
@@ -15,19 +18,19 @@
   "modules": [
     {
       "type": "title",
-      "format": "{user-name-colored}{##52ff5f}@{#}{host-name-colored}",
+      "format": "{user-name-colored}{##9d7cd8}@{#}{host-name-colored}",
     },
     {
       "type": "custom",
-      "format": "{#keys}{$1} Hardware{#}",
+      "format": "{##9d7cd8}{$1} Hardware{#}",
     },
     {
       "type": "host",
-      "key": "┃ 󰌢",
+      "key": "{##9d7cd8}┃ 󰌢{#}",
     },
     {
       "type": "cpu",
-      "key": "┃ ├󰻠",
+      "key": "{##9d7cd8}┃ ├󰻠{#}",
       "format": "{name} ({cores-logical})",
     },
     {
@@ -51,78 +54,78 @@
     },
     {
       "type": "custom",
-      "format": "{#keys}╹{#}",
+      "format": "{##9d7cd8}╹{#}",
     },
     {
       "type": "custom",
-      "format": "{#yellow}{$1} Software{#}",
+      "format": "{##b9a4e4}{$1} Software{#}",
     },
     {
       "type": "os",
-      "key": "{#yellow}┃ 󰣇{#}",
+      "key": "{##b9a4e4}┃ {#}",
     },
     {
       "type": "kernel",
-      "key": "{#yellow}┃ ├{#}",
+      "key": "{##b9a4e4}┃ ├{#}",
     },
     {
       "type": "shell",
-      "key": "{#yellow}┃ └{#}",
+      "key": "{##b9a4e4}┃ └{#}",
     },
     {
       "type": "custom",
-      "format": "{#yellow}╹{#}",
+      "format": "{##b9a4e4}╹{#}",
     },
     {
       "type": "custom",
-      "format": "{#magenta}{$1} Desktop{#}",
+      "format": "{##c7b2f0}{$1} Desktop{#}",
     },
     {
       "type": "wm",
-      "key": "{#magenta}┃ 󱂬{#}",
+      "key": "{##c7b2f0}┃ 󱂬{#}",
     },
     {
       "type": "theme",
-      "key": "{#magenta}┃ ├{#}",
+      "key": "{##c7b2f0}┃ ├{#}",
     },
     {
       "type": "icons",
-      "key": "{#magenta}┃ ├{#}",
+      "key": "{##c7b2f0}┃ ├{#}",
     },
     {
       "type": "cursor",
-      "key": "{#magenta}┃ ├󰇀{#}",
+      "key": "{##c7b2f0}┃ ├󰇀{#}",
     },
     {
       "type": "terminal",
-      "key": "{#magenta}┃ ├{#}",
+      "key": "{##c7b2f0}┃ ├{#}",
     },
     {
       "type": "terminalfont",
-      "key": "{#magenta}┃ └{#}",
+      "key": "{##c7b2f0}┃ └{#}",
     },
     {
       "type": "custom",
-      "format": "{#magenta}╹{#}",
+      "format": "{##c7b2f0}╹{#}",
     },
     {
       "type": "command",
-      "key": "{#green}{$1}{#}",
+      "key": "{##e4d9fa}{$1}{#}",
       "text": "[[ -n $(fastfetch --pipe -c ~/.config/fastfetch/aux.jsonc) ]] && echo Music ",
-      "format": "{#green}{}{#}",
+      "format": "{##e4d9fa}{}{#}",
     },
     {
       "type": "player",
-      "key": "{#green}┃ 󰎆{#}",
+      "key": "{##e4d9fa}┃ 󰎆{#}",
     },
     {
       "type": "media",
-      "key": "{#green}┃ └{#}",
+      "key": "{##e4d9fa}┃ └{#}",
       "format": "{title} - {album} - {artist}",
     },
     {
       "type": "command",
-      "key": "{#green}╹{#}",
+      "key": "{##e4d9fa}╹{#}",
       "text": "[[ -n $(fastfetch --pipe -c ~/.config/fastfetch/aux.jsonc) ]] && echo ​ ",
       "format": "{}",
     },

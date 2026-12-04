@@ -32,6 +32,17 @@
     timeout = 2;
   };
   boot.kernelPackages = pkgs.linuxPackages_latest;
+
+  # Quiet boot: after GRUB, a palette splash with a spinner (plymouth/theme.nix) until niri
+  # starts, instead of scrolling kernel text. i915 in the initrd so the splash shows right away.
+  boot.plymouth = {
+    enable = true;
+    theme = "purple";
+    themePackages = [ (pkgs.callPackage ./plymouth/theme.nix { }) ];
+  };
+  boot.initrd.kernelModules = [ "i915" ];
+  boot.consoleLogLevel = 3;
+  boot.kernelParams = [ "quiet" "udev.log_level=3" "rd.udev.log_level=3" "vt.global_cursor_default=0" ];
   # Text consoles (Ctrl+Alt+F2...) in the desktop palette instead of stock VGA colours.
   console.colors = let p = builtins.fromJSON (builtins.readFile ../dms/theme.json); in
     map (c: builtins.substring 1 6 c) (with p; [
