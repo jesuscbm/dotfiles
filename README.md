@@ -11,12 +11,13 @@ The old Arch + bspwm + polybar setup lives on in the [`arch-bspwm-final`](../../
 
 | Path | What |
 |---|---|
-| `flake.nix` | Inputs (nixos-26.11, home-manager, sops-nix) and the `t15` host |
+| `flake.nix` | Inputs (nixos-26.11, home-manager, sops-nix, nix-index-database) and the `t15` host |
 | `nixos/` | System config: boot, hardware, desktop, services |
 | `home/` | home-manager: packages, theming, mpd/syncthing, and links for the configs below |
 | `niri/` | Compositor config and keybinds |
 | `dms/` | Dux Shell settings (the bar is a port of the old polybar) and `theme.json`, the palette for the whole desktop |
-| `kitty/`, `nvim/`, `btop/`, `fastfetch/`, `rmpc/`, `zathura/` | App configs |
+| `pkgs/` | Apps not in nixpkgs (QuantumLauncher, Metrolist), pinned to upstream releases; `pkgs/update` bumps them |
+| `kitty/`, `nvim/`, `btop/`, `fastfetch/`, `rmpc/`, `zathura/` | App configs (rmpc's theme is a template filled from `theme.json`) |
 | `librewolf/` | LibreWolf `userChrome.css` (same palette and corners) and `user.js`, linked into the profile |
 | `.zshrc`, `.lscolors`, `.tmux.conf`, `.clang-format` | Home dotfiles |
 | `.custom_commands/` | Small scripts on `$PATH` (the `menu-*` pickers, `stocks` for the bar) |
@@ -24,6 +25,7 @@ The old Arch + bspwm + polybar setup lives on in the [`arch-bspwm-final`](../../
 
 Configs are plain files linked into `~/.config` with `mkOutOfStoreSymlink`, so editing them
 takes effect right away. Nix only decides *what is installed*, not how each app is configured.
+The exceptions are generated from `dms/theme.json` at rebuild: the Qt colour scheme and rmpc's theme.
 
 ## Usage
 
@@ -31,10 +33,16 @@ takes effect right away. Nix only decides *what is installed*, not how each app 
 nh os switch            # apply changes to nixos/ or home/
 nh os test              # try them without making them the boot default
 nh os switch --update   # update flake inputs and upgrade
+pkgs/update             # bump the apps in pkgs/ (a weekly timer notifies when there's one)
 nh search <name>        # find a package
+, <command>             # run any nixpkgs program once without installing it
 ```
 
 Rollback: pick an older generation in the GRUB menu, or `sudo nixos-rebuild switch --rollback`.
+
+Boot entries: the BIOS has Boot Order Lock on, so it restores its saved UEFI entries every boot
+and drops new ones. NixOS therefore installs GRUB into `\EFI\GRUB\` (the saved "GRUB" entry)
+and never writes NVRAM; see `boot.loader` in `nixos/configuration.nix`.
 
 Fresh install: see `INSTALL.md` in the migration kit, or in short: boot the NixOS ISO, mount the
 target at `/mnt`, clone this repo to `/mnt/home/jesus/dotfiles`, replace

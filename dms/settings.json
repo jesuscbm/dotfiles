@@ -104,5 +104,7 @@
   "popoutElevationEnabled": false,
   "interfaceStyle": "classic",
   "clockFormat": "24h",
-  "enableFprint": true
+  "enableFprint": true,
+  "fontFamily": "Atkinson Hyperlegible",
+  "wellbeingEnabled": false
 }

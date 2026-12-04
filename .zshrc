@@ -125,7 +125,6 @@ alias brainrot="mpv --vo=kitty --really-quiet ~/.local/share/nvim/lazy/brainrot.
 alias image="kitty +kitten icat"
 alias diffk="kitty +kitten diff"
 alias myip="curl http://ipecho.net/plain; echo"
-alias zotyalbum='zotify --output "new/{artist}/{album}/{track_number}-{artists} - {song_name}"'
 alias rt='trash'
 alias c=clear
 alias g=git

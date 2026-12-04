@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Bump the hand-packaged apps in this directory to their latest GitHub release.
+# `nix flake update` doesn't touch these: they pin a URL + hash, not a nixpkgs version.
+#
+#   pkgs/update           bump the files (then rebuild: nh os switch)
+#   pkgs/update --check   only report; with a notification when run by the weekly timer
+set -euo pipefail
+cd "$(dirname "$0")"
+check=false; [[ ${1:-} == --check ]] && check=true
+outdated=()
+
+latest() { # GitHub's public API: no login needed, 60 requests/hour is plenty
+  curl -fsSL "https://api.github.com/repos/$1/releases/latest" | jq -r .tag_name | sed 's/^v//'
+}
+
+# file  repo  asset-url-template ({v} = version)
+bump() {
+  local file=$1 repo=$2 tmpl=$3 cur new url hash
+  cur=$(grep -oP 'version = "\K[^"]+' "$file")
+  new=$(latest "$repo")
+  if [[ $cur == "$new" ]]; then echo "$file: $cur, up to date"; return 0; fi
+  outdated+=("${file%.nix} $cur → $new")
+  if $check; then echo "$file: $cur -> $new available"; return 0; fi
+  url=${tmpl//\{v\}/$new}
+  hash=$(nix store prefetch-file --json "$url" | jq -r .hash)
+  # The first hash in each file belongs to the main download (src).
+  sed -i "s|version = \"$cur\"|version = \"$new\"|; 0,/hash = \"[^\"]*\"/s||hash = \"$hash\"|" "$file"
+  echo "$file: $cur -> $new"
+  if [[ $file == quantumlauncher.nix ]]; then fix_icon "$file" "$new"; fi
+}
+
+fix_icon() { # the icon is fetched from the release tag too, so its hash changes with it
+  local file=$1 v=$2 h
+  h=$(nix store prefetch-file --json "https://raw.githubusercontent.com/Mrmayman/quantumlauncher/v$v/assets/icon/256x256/ql_logo.png" | jq -r .hash)
+  awk -v h="$h" '/icon = fetchurl/{f=1} f && /hash =/{sub(/"[^"]*"/, "\"" h "\""); f=0} 1' "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+}
+
+bump quantumlauncher.nix Mrmayman/quantumlauncher \
+  'https://github.com/Mrmayman/quantumlauncher/releases/download/v{v}/quantum_launcher_linux_x86_64.tar.gz'
+bump metrolist.nix MetrolistGroup/Metrolist \
+  'https://github.com/MetrolistGroup/Metrolist/releases/download/v{v}/metrolist-desktop-linux-x64-{v}.AppImage'
+
+if $check && ((${#outdated[@]})) && [[ -n ${DBUS_SESSION_BUS_ADDRESS:-} ]]; then
+  notify-send -a "pkgs/update" -i software-update-available "App updates available" \
+    "$(printf '%s\n' "${outdated[@]}")
+Run ~/dotfiles/pkgs/update, then nh os switch"
+fi

@@ -11,3 +11,6 @@ kitty/*.bak
 # Build output
 a.out
 result
+
+# written by Claude Code at runtime; points at a store path
+applications/claude-code-url-handler.desktop

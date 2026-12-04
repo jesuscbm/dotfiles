@@ -11,14 +11,20 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Prebuilt "which package has this file" index, refreshed weekly upstream.
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { nixpkgs, home-manager, sops-nix, ... }: {
+  outputs = { nixpkgs, home-manager, sops-nix, nix-index-database, ... }: {
     nixosConfigurations.t15 = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [
         ./nixos/configuration.nix
         sops-nix.nixosModules.sops
+        nix-index-database.nixosModules.nix-index
         home-manager.nixosModules.home-manager
         {
           home-manager.useGlobalPkgs = true;

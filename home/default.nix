@@ -9,7 +9,7 @@ let
   link = path: config.lib.file.mkOutOfStoreSymlink "${repo}/${path}";
 
   # ~/dotfiles/<dir> -> ~/.config/<dir>
-  configDirs = [ "niri" "dms" "kitty" "nvim" "btop" "fastfetch" "rmpc" "zathura" ];
+  configDirs = [ "niri" "dms" "kitty" "nvim" "btop" "fastfetch" "zathura" ];
   # ~/dotfiles/<file> -> ~/<file>
   homeFiles = [ ".zshrc" ".lscolors" ".tmux.conf" ".clang-format" ];
 
@@ -23,13 +23,49 @@ let
       border-radius: 2px;
     }
   '';
+
+  # Qt counterpart of dank-colors.css, built from the same palette. Roles in QPalette order:
+  # WindowText Button Light Midlight Dark Mid Text BrightText ButtonText Base Window Shadow
+  # Highlight HighlightedText Link LinkVisited AlternateBase NoRole ToolTipBase ToolTipText
+  # PlaceholderText.
+  palette = builtins.fromJSON (builtins.readFile ../dms/theme.json);
+  qtColors = with palette; let
+    row = lib.concatStringsSep ", " [
+      surfaceText surfaceContainerHigh surfaceContainerHighest surfaceVariant surfaceContainerLowest
+      outlineVariant surfaceText "#ffffff" surfaceText surfaceContainerLow background "#000000"
+      primary primaryText primary tertiary surfaceContainer background surfaceContainerHigh
+      surfaceText surfaceVariantText
+    ];
+    dim = lib.concatStringsSep ", " [
+      outline surfaceContainer surfaceContainerHigh surfaceVariant surfaceContainerLowest
+      outlineVariant outline "#ffffff" outline surfaceContainerLow background "#000000"
+      primaryContainer onPrimaryContainer secondary outline surfaceContainer background
+      surfaceContainerHigh surfaceText outline
+    ];
+  in ''
+    [ColorScheme]
+    active_colors=${row}
+    inactive_colors=${row}
+    disabled_colors=${dim}
+  '';
+  qtctConf = ''
+    [Appearance]
+    style=Fusion
+    custom_palette=true
+    color_scheme_path=${config.xdg.configHome}/qt6ct/colors/purple.conf
+    icon_theme=Flat-Remix-Violet-Dark
+    standard_dialogs=gtk3
+
+    [Fonts]
+    general="Atkinson Hyperlegible,12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+    fixed="FiraCode Nerd Font,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+  '';
 in
 {
   home.username = "jesus";
   home.homeDirectory = "/home/jesus";
   home.stateVersion = "26.11"; # set at first install; never change it
 
-  xdg.configFile = lib.genAttrs configDirs (d: { source = link d; });
   home.file = lib.genAttrs homeFiles (f: { source = link f; }) // {
     ".custom_commands".source = link ".custom_commands";
     ".local/share/applications".source = link "applications";
@@ -51,16 +87,46 @@ in
     gtk4.extraCss = gtkCss;
   };
 
+  # Fusion's corners are already near-square; colours come from qtColors above.
+  xdg.configFile = lib.genAttrs configDirs (d: { source = link d; }) // {
+    "qt6ct/colors/purple.conf".text = qtColors;
+    "qt6ct/qt6ct.conf".text = qtctConf;
+    "qt5ct/qt5ct.conf".text = qtctConf;
+    # rmpc: config and hook stay live-linked; the theme is generated from the palette.
+    "rmpc/config.ron".source = link "rmpc/config.ron";
+    "rmpc/notify".source = link "rmpc/notify";
+    "rmpc/themes/purple.ron".text = builtins.replaceStrings
+      (map (k: "@${k}@") (builtins.attrNames palette))
+      (builtins.attrValues palette)
+      (builtins.readFile ../rmpc/theme.ron.in);
+  };
+
   services.mpd = {
     enable = true;
     musicDirectory = "${config.home.homeDirectory}/Music";
     extraConfig = ''
       auto_update "yes"
+      restore_paused "yes" # resume where you left off, but don't start playing on login
       audio_output {
         type "pipewire"
         name "PipeWire"
       }
     '';
+  };
+  # Weekly check for new QuantumLauncher/Metrolist releases (not covered by `nh os switch -u`).
+  # Only notifies; updating stays manual: pkgs/update, then nh os switch.
+  systemd.user.services.pkgs-update-check = {
+    Unit.Description = "Check hand-packaged apps for new releases";
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${repo}/pkgs/update --check";
+      Environment = "PATH=${lib.makeBinPath (with pkgs; [ bash coreutils curl jq gnugrep gnused libnotify ])}";
+    };
+  };
+  systemd.user.timers.pkgs-update-check = {
+    Unit.Description = "Weekly release check for hand-packaged apps";
+    Timer = { OnCalendar = "weekly"; Persistent = true; RandomizedDelaySec = "1h"; }; # catches up after the laptop was off
+    Install.WantedBy = [ "timers.target" ];
   };
   services.mpd-mpris.enable = true; # exposes mpd over MPRIS: the bar's media widget, playerctl
   services.syncthing.enable = true;
@@ -92,6 +158,11 @@ in
     keepassxc bitwarden-desktop veracrypt localsend scrcpy transmission_4
     libreoffice calibre anki pdfarranger gimp shotcut openshot-qt obs-studio musescore wikiman
     prismlauncher love # love runs Balatro
+    irssi kcc
+    # not in nixpkgs, packaged in ../pkgs (bump with pkgs/update). QuantumLauncher keeps its
+    # instances, accounts and own Java runtimes in ~/.local/share/QuantumLauncher; the JREs run via nix-ld.
+    (callPackage ../pkgs/quantumlauncher.nix { })
+    (callPackage ../pkgs/metrolist.nix { })
   ];
 
   programs.home-manager.enable = true;

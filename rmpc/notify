@@ -1,38 +1,13 @@
 #!/usr/bin/env bash
+# rmpc on_song_change hook: "Now Playing" notification with the album cover. Each song
+# replaces the previous notification instead of stacking.
+art="${XDG_RUNTIME_DIR:-/tmp}/rmpc-cover"
 
-# Directory where to store temporary data
-
-TMP_DIR="/tmp/rmpc"
-
-
-# Ensure the directory is created
-
-mkdir -p "$TMP_DIR"
-
-
-# Where to temporarily store the album art received from rmpc
-
-ALBUM_ART_PATH="$TMP_DIR/notification_cover"
-
-
-# Path to fallback album art if no album art is found by rmpc/mpd
-
-# Change this to your needs
-
-DEFAULT_ALBUM_ART_PATH="$TMP_DIR/default_album_art.jpg"
-
-
-# Save album art of the currently playing song to a file
-
-if ! rmpc albumart --output "$ALBUM_ART_PATH"; then
-
-    # Use default album art if rmpc returns non-zero exit code
-
-    ALBUM_ART_PATH="${DEFAULT_ALBUM_ART_PATH}"
-
+if rmpc albumart --output "$art" >/dev/null 2>&1; then
+    icon=$art
+else
+    icon=audio-x-generic # no embedded cover or folder.jpg: themed icon
 fi
 
-
-# Send the notification
-
-notify-send -i "${ALBUM_ART_PATH}" "Now Playing" "$ARTIST - $TITLE" -r 91832
+notify-send -a rmpc -i "$icon" -r 91832 \
+    "${TITLE:-Unknown}" "${ARTIST:-Unknown}${ALBUM:+ — $ALBUM}"

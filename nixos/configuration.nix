@@ -8,12 +8,20 @@
   # GRUB, not systemd-boot: the ESP shared with Windows is only ~96 MB, and systemd-boot copies
   # every kernel generation into it. GRUB reads kernels from /boot on the root partition.
   boot.loader = {
-    efi = { canTouchEfiVariables = true; efiSysMountPoint = "/boot/efi"; };
+    # The BIOS has Boot Order Lock on (Startup menu, behind the supervisor password): every boot
+    # it restores its saved entries and drops new ones. So don't write NVRAM; install GRUB into
+    # \EFI\GRUB\, which the saved "GRUB" entry already points at.
+    efi = { canTouchEfiVariables = false; efiSysMountPoint = "/boot/efi"; };
     grub = {
       enable = true;
       enableCryptodisk = true;
       efiSupport = true;
-      device = "nodev";
+      mirroredBoots = [{
+        path = "/boot";
+        devices = [ "nodev" ];
+        efiSysMountPoint = "/boot/efi";
+        efiBootloaderId = "GRUB";
+      }];
       useOSProber = true; # adds Windows to the menu
       configurationLimit = 15;
     };
@@ -96,6 +104,9 @@
   # logout greetd falls back to the normal greeter. The lock screen still needs password or finger.
   services.greetd.settings.initial_session = { user = "jesus"; command = "${config.programs.niri.package}/bin/niri-session"; };
   environment.sessionVariables.NIXOS_OZONE_WL = "1"; # Electron/Chromium apps run natively on Wayland
+  # Qt apps (KeePassXC, Telegram, OBS, Anki...) read their look from qt5ct/qt6ct, whose purple
+  # palette home/default.nix generates from dms/theme.json.
+  qt = { enable = true; platformTheme = "qt5ct"; };
 
   programs.thunar = {
     enable = true;
@@ -147,6 +158,10 @@
     enableGlobalCompInit = false;
     promptInit = "";
   };
+  # Typing a missing command says which package has it; `, <cmd>` runs it once without
+  # installing (comma). Both read the prebuilt index from the nix-index-database input.
+  programs.nix-index.enable = true;
+  programs.nix-index-database.comma.enable = true;
   programs.steam.enable = true;
   programs.wireshark = { enable = true; package = pkgs.wireshark; };
   # Socket-activated: the daemon starts on the first `docker` command instead of at boot.
