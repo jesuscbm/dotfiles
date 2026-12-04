@@ -17,7 +17,7 @@
     nixosConfigurations.t15 = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [
-        ./nix/hosts/t15/configuration.nix
+        ./nixos/configuration.nix
         sops-nix.nixosModules.sops
         home-manager.nixosModules.home-manager
         {
@@ -25,7 +25,7 @@
           home-manager.useUserPackages = true;
           # If a file home-manager wants to manage already exists, move it aside instead of failing.
           home-manager.backupFileExtension = "hm-bak";
-          home-manager.users.jesus = import ./nix/home;
+          home-manager.users.jesus = import ./home;
         }
       ];
     };

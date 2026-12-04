@@ -1,0 +1,39 @@
+/* LibreWolf browser chrome: the desktop's purple palette (~/dotfiles/dms/theme.json, which
+   Dux Shell can't apply here: its Firefox template only detects `firefox`) and 2px corners.
+   Needs toolkit.legacyUserProfileCustomizations.stylesheets (set in ../user.js). */
+:root {
+  --lwt-accent-color: #0e0c14 !important;            /* tab strip / window frame */
+  --lwt-accent-color-inactive: #0e0c14 !important;
+  --lwt-text-color: #ddd6ec !important;
+  --toolbar-bgcolor: #13111a !important;
+  --toolbar-color: #ddd6ec !important;
+  --toolbar-field-background-color: #1d1927 !important;
+  --toolbar-field-focus-background-color: #25202f !important;
+  --toolbar-field-color: #ddd6ec !important;
+  --toolbar-field-focus-color: #ddd6ec !important;
+  --toolbar-field-border-color: transparent !important;
+  --toolbar-field-focus-border-color: #9d7cd8 !important;
+  --tab-selected-bgcolor: #25202f !important;
+  --tab-selected-textcolor: #ddd6ec !important;
+  --tab-loading-fill: #9d7cd8 !important;
+  --focus-outline-color: #9d7cd8 !important;
+  --arrowpanel-background: #18151f !important;
+  --arrowpanel-color: #ddd6ec !important;
+  --arrowpanel-border-color: #2e2839 !important;
+  --urlbarView-highlight-background: #3a2c57 !important;
+  --urlbarView-highlight-color: #e4d9fa !important;
+  --button-primary-bgcolor: #9d7cd8 !important;
+  --button-primary-color: #15101f !important;
+  --chrome-content-separator-color: #2e2839 !important;
+  --sidebar-background-color: #13111a !important;
+  --sidebar-text-color: #ddd6ec !important;
+
+  /* square-ish everything */
+  --tab-border-radius: 2px !important;
+  --toolbarbutton-border-radius: 2px !important;
+  --toolbar-field-border-radius: 2px !important;
+  --arrowpanel-border-radius: 2px !important;
+  --border-radius-small: 2px !important;
+  --border-radius-medium: 2px !important;
+}
+.tab-background[selected] { box-shadow: inset 0 2px 0 #9d7cd8 !important; } /* accent on the active tab */

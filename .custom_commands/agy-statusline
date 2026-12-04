@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Status line for antigravity-cli (agy): model, context window and quota bars in the desktop's
+# purple, the same look as the Claude Code usage band. agy pipes its session state in as JSON.
+#
+# Quota entries are found by shape (anything with used_percentage + a reset time), since the
+# schema doesn't name the container. The last payload is kept for debugging:
+#   ~/.cache/agy-statusline.json
+set -u
+input=$(cat)
+mkdir -p ~/.cache && printf '%s' "$input" > ~/.cache/agy-statusline.json
+
+ACCENT='157;124;216'  # #9d7cd8
+TRACK='58;51;80'      # #3a3350
+MUTED='111;101;136'   # #6f6588
+HOT='224;120;159'     # #e0789f, past 80%
+fg() { printf '\e[38;2;%sm' "$1"; }
+RESET=$'\e[0m'
+
+rep() { local s='' i; for (( i = 0; i < $1; i++ )); do s+='━'; done; printf '%s' "$s"; }
+
+bar() { # bar LABEL PERCENT DETAIL
+  local label=$1 pct=${2%.*} detail=$3 width=10 filled color
+  [[ $pct =~ ^[0-9]+$ ]] || pct=0
+  filled=$(( pct * width / 100 )); (( filled > width )) && filled=$width
+  color=$ACCENT; (( pct >= 80 )) && color=$HOT
+  printf '%s%s ' "$(fg "$MUTED")" "$label"
+  printf '%s%s' "$(fg "$color")" "$(rep "$filled")"
+  printf '%s%s' "$(fg "$TRACK")" "$(rep $(( width - filled )))"
+  printf '%s\e[1m %s%%\e[22m' "$(fg "$color")" "$pct"
+  [[ -n $detail ]] && printf '%s %s' "$(fg "$MUTED")" "$detail"
+  printf '%s   ' "$RESET"
+}
+
+kilo() { awk -v n="$1" 'BEGIN { if (n >= 1e6) printf "%.1fM", n/1e6; else printf "%dk", n/1000 + 0.5 }'; }
+
+when() { # ISO string or epoch (s or ms) -> "14:30", or "Mon 09:00" if more than a day away
+  local t=$1 s
+  [[ -z $t || $t == null ]] && return
+  if [[ $t =~ ^[0-9]+$ ]]; then s=$t; (( s > 100000000000 )) && s=$(( s / 1000 ))
+  else s=$(date -d "$t" +%s 2>/dev/null) || return; fi
+  if (( s - $(date +%s) < 86400 )); then date -d "@$s" +%H:%M; else date -d "@$s" '+%a %H:%M'; fi
+}
+
+model=$(jq -r '.model.display_name // .model.id // (.model | strings) // empty' <<<"$input" 2>/dev/null)
+[[ -n $model ]] && printf '%s%s%s   ' "$(fg "$ACCENT")" "$model" "$RESET"
+
+read -r pct tok size < <(jq -r '.context_window | "\(.used_percentage // 0) \(.total_input_tokens // 0) \(.context_window_size // 0)"' <<<"$input" 2>/dev/null)
+if [[ -n ${size:-} && $size != 0 ]]; then
+  bar ctx "$pct" "$(kilo "$tok")/$(kilo "$size")"
+fi
+
+# Every object holding a usage percentage and a reset time, labelled by its key.
+jq -r '
+  [paths(objects) as $p | getpath($p) as $o
+   | select(($o | has("used_percentage")) and (($o | has("reset_time")) or ($o | has("resets_at"))))
+   | [($p | map(tostring) | last // "quota"), ($o.used_percentage | tostring), ($o.reset_time // $o.resets_at | tostring)]
+   | @tsv] | .[]' <<<"$input" 2>/dev/null |
+while IFS=$'\t' read -r name used reset; do
+  case $name in five_hour) name=5h ;; seven_day) name=7d ;; esac
+  at=$(when "$reset"); bar "$name" "$used" "${at:+↻ $at}"
+done
+echo

@@ -4,15 +4,16 @@ if [[ ! -f ${ZDOTDIR:-${HOME}}/.zcomet/bin/zcomet.zsh ]]; then
 fi
 source ${ZDOTDIR:-${HOME}}/.zcomet/bin/zcomet.zsh
 
-# LS_COLORS pre-generated with: vivid generate tokyonight-night > ~/.lscolors
+# LS_COLORS pre-generated with: vivid generate ansi (uses the terminal palette, so it follows the Dux Shell theme)
 source ~/.lscolors
 export LS_COLORS
 
 # Rebuild the completion dump at most once a day; otherwise trust the cache.
-setopt extended_glob
+setopt extended_glob # match ~ # ^ (needed here for the (#q...) qualifier below)
+setopt no_nomatch    # a pattern that matches nothing is passed as typed (git HEAD^, nixpkgs#pkg)
 autoload -Uz compinit
 if [[ -n ${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
-    compinit
+    compinit && touch ${ZDOTDIR:-$HOME}/.zcompdump # compinit leaves the date alone if nothing changed
 else
     compinit -C
 fi
@@ -45,8 +46,18 @@ send() {
     curl -x 127.0.0.1:5444 "http://$1"
 }
 
+# Init scripts of fzf, zoxide and direnv, cached: running them on every shell cost ~40 ms.
+# The cache is keyed on the binary's resolved path, so a Nix upgrade regenerates it.
+_cached_init() { # _cached_init NAME COMMAND...
+    local bin=${commands[$2]:A} cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/init-$1.zsh
+    if [[ ! -s $cache || $(<$cache.key 2>/dev/null) != $bin ]]; then
+        mkdir -p ${cache:h}; "${@:2}" >| $cache; print -r -- $bin >| $cache.key; zcompile $cache
+    fi
+    source $cache
+}
+
 # fzf
-source <(fzf --zsh) # allow for fzf history widget
+_cached_init fzf fzf --zsh # allow for fzf history widget
 
 # main opts
 setopt auto_menu menu_complete # autocmp first menu match
@@ -54,7 +65,6 @@ setopt autocd # type a dir to cd
 setopt auto_param_slash # when a dir is completed, add a / instead of a trailing space
 setopt no_case_glob no_case_match # make cmp case insensitive
 setopt globdots # include dotfiles
-setopt extended_glob # match ~ # ^
 setopt interactive_comments # allow comments in shell
 setopt prompt_sp # autoclean blanklines
 stty stop undef # disable accidental ctrl s
@@ -65,7 +75,7 @@ stty stop undef # disable accidental ctrl s
 precmd() {
     EXIT_STT=$?
     PWD_LENGTH=$((${#PWD}-12))
-    SHORT_PWD=$(pwd | tr '/' ' ' | awk '{printf(".../%s/%s", $(NF-1), $(NF))}')
+    SHORT_PWD=".../${PWD:h:t}/${PWD:t}"
 
     FIRSTBGCOLOR=127
     FIRSTFGCOLOR=15
@@ -76,13 +86,16 @@ precmd() {
     ERRORCOLOR=red
     OKCOLOR=cyan
 
-    PS1_NAME=$(if [[ $COLUMNS -ge 60 && $PWD_LENGTH -lt $(($COLUMNS - 38)) ]] then printf "%%F{$FIRSTBGCOLOR}%%f%%K{$FIRSTBGCOLOR}%%F{$FIRSTFGCOLOR} %%n %%f%%F{$FIRSTBGCOLOR}%%K{$SECONDBGCOLOR}%%f%%k%%K{$SECONDBGCOLOR}%%F{$SECONDFGCOLOR} %%~ %%f%%k"; elif [[ $COLUMNS -lt 60 && $PWD_LENGTH -lt $COLUMNS ]]  then printf "%%F{$SECONDBGCOLOR}%%f%%K{$SECONDBGCOLOR}%%F{$SECONDFGCOLOR} %%~ %%f%%k" ;elif [[ $COLUMNS -ge 60 && $PWD_LENGTH -ge $(($COLUMNS - 38)) ]]; then printf "%%F{$FIRSTBGCOLOR}%%f%%K{$FIRSTBGCOLOR}%%F{$FIRSTFGCOLOR} %%n %%f%%F{$FIRSTBGCOLOR}%%K{$SECONDBGCOLOR}%%f%%k%%K{$SECONDBGCOLOR}%%F{$SECONDFGCOLOR} %s %%f%%k" $SHORT_PWD; else printf "%%F{$SECONDBGCOLOR}%%f%%K{$SECONDBGCOLOR}%%F{$SECONDFGCOLOR} %s%%f%%k" $SHORT_PWD; fi)
+    if [[ $COLUMNS -ge 60 && $PWD_LENGTH -lt $(($COLUMNS - 38)) ]] then printf -v PS1_NAME "%%F{$FIRSTBGCOLOR}%%f%%K{$FIRSTBGCOLOR}%%F{$FIRSTFGCOLOR} %%n %%f%%F{$FIRSTBGCOLOR}%%K{$SECONDBGCOLOR}%%f%%k%%K{$SECONDBGCOLOR}%%F{$SECONDFGCOLOR} %%~ %%f%%k"; elif [[ $COLUMNS -lt 60 && $PWD_LENGTH -lt $COLUMNS ]]  then printf -v PS1_NAME "%%F{$SECONDBGCOLOR}%%f%%K{$SECONDBGCOLOR}%%F{$SECONDFGCOLOR} %%~ %%f%%k" ;elif [[ $COLUMNS -ge 60 && $PWD_LENGTH -ge $(($COLUMNS - 38)) ]]; then printf -v PS1_NAME "%%F{$FIRSTBGCOLOR}%%f%%K{$FIRSTBGCOLOR}%%F{$FIRSTFGCOLOR} %%n %%f%%F{$FIRSTBGCOLOR}%%K{$SECONDBGCOLOR}%%f%%k%%K{$SECONDBGCOLOR}%%F{$SECONDFGCOLOR} %s %%f%%k" $SHORT_PWD; else printf -v PS1_NAME "%%F{$SECONDBGCOLOR}%%f%%K{$SECONDBGCOLOR}%%F{$SECONDFGCOLOR} %s%%f%%k" $SHORT_PWD; fi
 
-    PS1_BRANCH=$(if [ -n "$VIRTUAL_ENV" ]; then printf "󰌠 %s" $(basename "$VIRTUAL_ENV"); elif git rev-parse --is-inside-work-tree >/dev/null 2>&1 && [[ $COLUMNS -ge 60 ]]; then printf " %s" $(git branch --show-current); elif [ $COLUMNS -ge 60 ]; then echo "󰥔 %T"; fi)
+    PS1_BRANCH=
+    if [[ -n $VIRTUAL_ENV ]]; then printf -v PS1_BRANCH "󰌠 %s" ${VIRTUAL_ENV:t}
+    elif (( COLUMNS >= 60 )) && __branch=$(git branch --show-current 2>/dev/null); then printf -v PS1_BRANCH " %s" $__branch
+    elif (( COLUMNS >= 60 )); then PS1_BRANCH="󰥔 %T"; fi
 
-    PS1_STATUS=$(if [[ $EXIT_STT -eq 0 ]]; then echo "%F{$OKCOLOR} 󰣇 %f"; else echo "%F{$ERRORCOLOR} 󰣇 %f"; fi)
+    if (( EXIT_STT == 0 )); then PS1_STATUS="%F{$OKCOLOR} 󰣇 %f"; else PS1_STATUS="%F{$ERRORCOLOR} 󰣇 %f"; fi
 
-    PS1_INCOGNITO="$(if [[ -z $HISTFILE ]]; then echo "%F{$THIRDBGCOLOR} 󰗹%f"; fi)"
+    PS1_INCOGNITO=; [[ -z $HISTFILE ]] && PS1_INCOGNITO="%F{$THIRDBGCOLOR} 󰗹%f"
     NEWLINE=$'\n'
 
     PROMPT=${debian_chroot:+($debian_chroot)}$PS1_NAME%F{015}%F{$SECONDBGCOLOR}%K{$THIRDBGCOLOR}%f%F{$THIRDFGCOLOR}$PS1_BRANCH%f%k%F{$THIRDBGCOLOR}%f$PS1_INCOGNITO$NEWLINE$PS1_STATUS%F{cyan}󰅂%f\
@@ -129,7 +142,7 @@ bindkey "^[[3;5~" kill-word	# Ctrl + Delete
 bindkey -e # emacs mode
 
 # ZOXIDE setup
-eval "$(zoxide init zsh)"
+_cached_init zoxide zoxide init zsh
 
 # Environment
 export EDITOR="nvim"
@@ -139,7 +152,7 @@ export MANPAGER='nvim +Man!'
 export PATH="$PATH:$HOME/.custom_commands:$HOME/.local/bin"
 
 # direnv: loads per-project environments from .envrc (use flake / use nix)
-eval "$(direnv hook zsh)"
+_cached_init direnv direnv hook zsh
 
 # CoJudge CLI
 alias cojudge='node $HOME/Desktop/Programming/cojudge/bin/cojudge'

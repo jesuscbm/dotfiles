@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Daily change of the given tickers on one line, e.g. `stocks NVDA ACLS` -> "NVDA ▲1.23%  ACLS ▼0.40%".
+
+Port of the old polybar stock_tracker.py. Shown in the Dux Shell bar by the Interval Command
+plugin; arrows instead of red/green so it stays monocolour. Standard library only: talks to
+Yahoo's chart endpoint (what yfinance uses) so there's no numpy/pandas to install.
+"""
+import json
+import sys
+import urllib.request
+
+URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}?range=1d&interval=1d"
+
+
+def change(ticker: str) -> str:
+    req = urllib.request.Request(URL.format(ticker), headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        meta = json.load(r)["chart"]["result"][0]["meta"]
+    price, prev = meta.get("regularMarketPrice"), meta.get("chartPreviousClose")
+    if not price or not prev:
+        return f"{ticker} ?"
+    pct = (price - prev) / prev * 100
+    arrow = "▲" if pct > 0 else "▼" if pct < 0 else "•"
+    return f"{ticker} {arrow}{abs(pct):.2f}%"
+
+
+if len(sys.argv) < 2:
+    sys.exit("usage: stocks TICKER...")
+try:
+    print("  ".join(change(t) for t in sys.argv[1:]))
+except Exception:
+    print("stocks: offline")

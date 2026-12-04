@@ -17,12 +17,26 @@ input {
         repeat-delay 300
         repeat-rate 40
     }
+    // accel-speed goes from -1.0 to 1.0 (0 is libinput's default, which felt sluggish).
     touchpad {
         tap
         dwt
+        accel-speed 0.4
+    }
+    mouse {
+        accel-speed 0.4
+    }
+    trackpoint {
+        accel-speed 0.4
     }
     focus-follows-mouse max-scroll-amount="0%"
     warp-mouse-to-focus
+}
+
+// BreezeX isn't in nixpkgs; it lives in ~/.icons (restored from the Arch backup).
+cursor {
+    xcursor-theme "BreezeX-Black"
+    xcursor-size 20
 }
 
 layout {
@@ -35,12 +49,8 @@ layout {
         proportion 0.66667
         proportion 1.0
     }
-    // Tokyo Night, same colours as the bspwm borders (focused cyan, unfocused purple).
-    focus-ring {
-        width 2
-        active-color "#7dcfff"
-        inactive-color "#9d7cd8"
-    }
+    // Colours come from dms/colors.kdl (generated from ~/dotfiles/dms/theme.json).
+    focus-ring { width 2; }
     border { off; }
 }
 
@@ -48,7 +58,7 @@ prefer-no-csd
 screenshot-path "~/Pictures/Screenshots/%Y-%m-%d_%H-%M-%S.png"
 
 window-rule {
-    geometry-corner-radius 10
+    geometry-corner-radius 2
     clip-to-geometry true
 }
 window-rule {
@@ -64,17 +74,18 @@ binds {
 
     // ---- apps (sxhkdrc) ----
     Mod+W            { spawn "librewolf"; }
-    Mod+Return       { spawn "kitty"; }
-    Mod+T            { spawn "kitty"; }
-    Alt+Shift+Return { spawn "kitty"; }
+    // kitty -1: new windows come from one running kitty, so they open almost instantly
+    Mod+Return       { spawn "kitty" "-1"; }
+    Mod+T            { spawn "kitty" "-1"; }
+    Alt+Shift+Return { spawn "kitty" "-1"; }
     Mod+F            { spawn "thunar"; }
     Mod+Space        { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
     Mod+C            { spawn "dms" "ipc" "call" "clipboard" "toggle"; }
     Mod+L            { spawn "dms" "ipc" "call" "lock" "lock"; }
     Mod+X            { spawn "dms" "ipc" "call" "powermenu" "toggle"; }
-    Mod+P            { spawn-sh "~/.config/rofi/puzzles.sh"; }
-    Mod+M            { spawn-sh "~/.config/rofi/calculator.sh"; }
-    Mod+N            { spawn-sh "~/.config/rofi/notes.sh"; }
+    Mod+P            { spawn-sh "~/.custom_commands/menu-puzzles"; }
+    Mod+M            { spawn-sh "~/.custom_commands/menu-calc"; }
+    Mod+N            { spawn-sh "~/.custom_commands/menu-notes"; }
 
     // ---- windows ----
     // Arrows focus / move, like bspc node -f/-s. Up/Down cross into the next workspace.

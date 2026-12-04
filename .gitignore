@@ -1,5 +1,10 @@
 # Generated at runtime inside linked config dirs
 niri/dms/
+kitty/dank-*.conf
+dms/.changelog-*
+dms/.firstlaunch
+# Third-party shell plugins; `dms plugins restore` reinstalls them from dms/plugins.lock.json
+dms/plugins/
 applications/mimeinfo.cache
 kitty/*.bak
 

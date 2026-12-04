@@ -1,0 +1,12 @@
+{
+  "intervalCommand": {
+    "enabled": true,
+    "command": "~/.custom_commands/stocks NVDA ACLS",
+    "refreshInterval": 60,
+    "icon": "show_chart",
+    "useAccentColor": false,
+    "tabularNumbers": true
+  },
+  "timer": { "enabled": true },
+  "screenRecorder": { "enabled": true }
+}

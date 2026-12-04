@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Super+N: open (or create) a markdown note in nvim, or delete one.
+FOLDER="$HOME/Documents/Notes"
+notes() { ls -t "$FOLDER" | grep 'md$'; }
+
+choice=$(printf 'Delete note\n%s' "$(notes)" | dms dmenu -l 6 -p "Notes") || exit 1
+[ -n "$choice" ] || exit 1
+
+if [[ "$choice" == "Delete note" ]]; then
+    choice=$(notes | dms dmenu --no-custom -l 6 -p "Delete note") || exit 1
+    rm -- "$FOLDER/$choice"
+    exit 0
+fi
+
+[[ "$choice" == *.md ]] || choice="$choice.md"
+kitty -1 -e nvim "$FOLDER/$choice"
