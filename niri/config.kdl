@@ -1,0 +1,156 @@
+// niri config: port of the old bspwmrc + sxhkdrc. Docs: https://niri-wm.github.io/niri/
+// Dux Shell (formerly DankMaterialShell) provides bar, launcher, notifications, lock and
+// power menu; it starts on its own as a systemd user service. Its niri snippets are pulled in
+// below where they don't clash with these binds. niri reloads this file on save.
+
+include optional=true "dms/colors.kdl"
+include optional=true "dms/cursor.kdl"
+include optional=true "dms/alttab.kdl"
+include optional=true "dms/outputs.kdl"
+
+input {
+    keyboard {
+        xkb {
+            layout "es"
+            model "pc105"
+        }
+        repeat-delay 300
+        repeat-rate 40
+    }
+    touchpad {
+        tap
+        dwt
+    }
+    focus-follows-mouse max-scroll-amount="0%"
+    warp-mouse-to-focus
+}
+
+layout {
+    gaps 6
+    center-focused-column "never"
+    default-column-width { proportion 0.5; }
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+        proportion 1.0
+    }
+    // Tokyo Night, same colours as the bspwm borders (focused cyan, unfocused purple).
+    focus-ring {
+        width 2
+        active-color "#7dcfff"
+        inactive-color "#9d7cd8"
+    }
+    border { off; }
+}
+
+prefer-no-csd
+screenshot-path "~/Pictures/Screenshots/%Y-%m-%d_%H-%M-%S.png"
+
+window-rule {
+    geometry-corner-radius 10
+    clip-to-geometry true
+}
+window-rule {
+    match app-id="gsimplecal"
+    match app-id="blueman-manager"
+    match app-id="pavucontrol"
+    match app-id="org.pulseaudio.pavucontrol"
+    open-floating true
+}
+
+binds {
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    // ---- apps (sxhkdrc) ----
+    Mod+W            { spawn "librewolf"; }
+    Mod+Return       { spawn "kitty"; }
+    Mod+T            { spawn "kitty"; }
+    Alt+Shift+Return { spawn "kitty"; }
+    Mod+F            { spawn "thunar"; }
+    Mod+Space        { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
+    Mod+C            { spawn "dms" "ipc" "call" "clipboard" "toggle"; }
+    Mod+L            { spawn "dms" "ipc" "call" "lock" "lock"; }
+    Mod+X            { spawn "dms" "ipc" "call" "powermenu" "toggle"; }
+    Mod+P            { spawn-sh "~/.config/rofi/puzzles.sh"; }
+    Mod+M            { spawn-sh "~/.config/rofi/calculator.sh"; }
+    Mod+N            { spawn-sh "~/.config/rofi/notes.sh"; }
+
+    // ---- windows ----
+    // Arrows focus / move, like bspc node -f/-s. Up/Down cross into the next workspace.
+    Mod+Left        { focus-column-left; }
+    Mod+Right       { focus-column-right; }
+    Mod+Up          { focus-window-or-workspace-up; }
+    Mod+Down        { focus-window-or-workspace-down; }
+    Mod+Shift+Left  { move-column-left; }
+    Mod+Shift+Right { move-column-right; }
+    Mod+Shift+Up    { move-window-up-or-to-workspace-up; }
+    Mod+Shift+Down  { move-window-down-or-to-workspace-down; }
+
+    Mod+Q           { close-window; }
+    Alt+Return      { maximize-column; }          // was the monocle toggle
+    Mod+Alt+Return  { fullscreen-window; }
+    Mod+S           { toggle-window-floating; }
+    Mod+Shift+S     { switch-focus-between-floating-and-tiling; }
+    Mod+G           { center-column; }
+    Mod+R           { switch-preset-column-width; }
+    Mod+Shift+R     { reset-window-height; }
+    Mod+A           { toggle-overview; }          // was the rofi window list
+    Mod+Comma       { consume-or-expel-window-left; }
+    Mod+Period      { consume-or-expel-window-right; }
+    Mod+Shift+T     { toggle-column-tabbed-display; }
+
+    // resize (super + ctrl + arrows)
+    Mod+Ctrl+Left   { set-column-width "-30"; }
+    Mod+Ctrl+Right  { set-column-width "+30"; }
+    Mod+Ctrl+Up     { set-window-height "-30"; }
+    Mod+Ctrl+Down   { set-window-height "+30"; }
+    // Floating windows move with the same Mod+Shift+arrows (niri nudges them), or Mod+drag.
+
+    // ---- workspaces (bspwm desktops) ----
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+0 { focus-workspace 10; }
+    Mod+Shift+1 { move-column-to-workspace 1; }
+    Mod+Shift+2 { move-column-to-workspace 2; }
+    Mod+Shift+3 { move-column-to-workspace 3; }
+    Mod+Shift+4 { move-column-to-workspace 4; }
+    Mod+Shift+5 { move-column-to-workspace 5; }
+    Mod+Shift+6 { move-column-to-workspace 6; }
+    Mod+Shift+7 { move-column-to-workspace 7; }
+    Mod+Shift+8 { move-column-to-workspace 8; }
+    Mod+Shift+9 { move-column-to-workspace 9; }
+    Mod+Shift+0 { move-column-to-workspace 10; }
+    Mod+Tab           { focus-workspace-previous; }
+    Mod+BracketLeft   { focus-workspace-up; }
+    Mod+BracketRight  { focus-workspace-down; }
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp   cooldown-ms=150 { focus-workspace-up; }
+    Mod+WheelScrollRight { focus-column-right; }
+    Mod+WheelScrollLeft  { focus-column-left; }
+
+    // ---- media, brightness, screenshots ----
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "increment" "5"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "decrement" "5"; }
+    XF86AudioMute        allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "mute"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "micmute"; }
+    XF86AudioPlay        allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "playPause"; }
+    XF86AudioNext        allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "next"; }
+    XF86AudioPrev        allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "previous"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "dms" "ipc" "call" "brightness" "increment" "5" ""; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "dms" "ipc" "call" "brightness" "decrement" "5" ""; }
+
+    Print       { screenshot; }
+    Shift+Print { screenshot-window; }
+    Ctrl+Print  { screenshot-screen; }
+
+    Mod+Shift+E { quit; }
+    Mod+Shift+P { power-off-monitors; }
+}

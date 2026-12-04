@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 ### AUTHOR:         Johann Birnick (github: jbirnick)
 ### PROJECT REPO:   https://github.com/jbirnick/polybar-timer

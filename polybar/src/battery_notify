@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 LOW_THRESHOLD=20
 CRITICAL_THRESHOLD=10

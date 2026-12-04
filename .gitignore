@@ -13,3 +13,6 @@ a.out
 venv/
 backup_*/
 applications/mimeinfo.cache
+
+# Files Dux Shell generates inside the linked niri config
+niri/dms/

@@ -170,9 +170,14 @@ export MANPAGER='nvim +Man!'
 # Created by `pipx` on 2025-05-17 01:22:11
 export PATH="$PATH:$HOME/.local/bin"
 
-# pyenv asqueroso
-export PATH="$HOME/.pyenv/bin:$PATH"
-eval "$(pyenv init -)"
+# pyenv asqueroso (Arch only; on NixOS use direnv + nix develop or uv)
+if [[ -d $HOME/.pyenv ]]; then
+    export PATH="$HOME/.pyenv/bin:$PATH"
+    eval "$(pyenv init -)"
+fi
+
+# direnv: loads per-project environments from .envrc
+command -v direnv >/dev/null && eval "$(direnv hook zsh)"
 
 # zprof
 
