@@ -12,8 +12,8 @@ return {
 				changedelete = { text = "~" },
 			},
 		},
-		config = function()
-			require("gitsigns").setup()
+		config = function(_, opts)
+			require("gitsigns").setup(opts)
 			-- Atajo para el Blamer: Muestra quién escribió la línea y cuándo
 			vim.keymap.set(
 				"n",
@@ -24,23 +24,24 @@ return {
 		end,
 	},
 
-	-- 2. Manejo de Merge Conflicts directamente en el código
+	-- 2. Merge Conflicts handling
 	{
 		"akinsho/git-conflict.nvim",
 		version = "*",
 		config = function()
 			require("git-conflict").setup({
-				default_mappings = true,
-				-- Atajos por defecto que te añade:
-				-- co (choose ours)   -> Elige tus cambios
-				-- ct (choose theirs) -> Elige sus cambios
-				-- cb (choose both)   -> Mantén ambos
-				-- c0 (choose none)   -> Borra ambos
-				-- ]x / [x            -> Salta al siguiente/anterior conflicto
+				default_mappings = false,
 			})
+
+			local map = vim.keymap.set
+			map("n", "<leader>co", "<cmd>GitConflictChooseOurs<CR>", { desc = "Choose ours" })
+			map("n", "<leader>ct", "<cmd>GitConflictChooseTheirs<CR>", { desc = "Choose theirs" })
+			map("n", "<leader>cb", "<cmd>GitConflictChooseBoth<CR>", { desc = "Choose both" })
+			map("n", "<leader>c0", "<cmd>GitConflictChooseNone<CR>", { desc = "Choose none" })
+			map("n", "<leader>cn", "<cmd>GitConflictNextConflict<CR>", { desc = "Next conflict" })
+			map("n", "<leader>cN", "<cmd>GitConflictPrevConflict<CR>", { desc = "Previous conflict" })
 		end,
 	},
-
 	-- 3. Diffview: Visor visual de diferencias e historial completo
 	{
 		"sindrets/diffview.nvim",

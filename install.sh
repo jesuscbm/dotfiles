@@ -5,8 +5,10 @@ if (( EUID == 0 )); then
     exit 1
 fi
 
-DOTFILES=( ".zshrc" ".lscolors" ".bashrc" ".clang-format" ".gitconfig" ".Xresources" ".gtkrc-2.0")
-DOTDIRS=( "zotify" "nvim" "kitty" "bspwm" "picom" "polybar" "dunst" "cmus" "gsimplecal" "btop" "lf" "rofi" "gtk-2.0" "gtk-3.0" "gtk-4.0" "neofetch" "fastfetch" "cava" "rmpc" "mpd" )
+set -uo pipefail
+cd "$(dirname "$0")"
+source ./manifest.sh
+DOTFILES_DIR="$PWD"
 
 
 # 1. Install Yay
@@ -30,50 +32,40 @@ else
     echo "Skipping package installation."
 fi
 
-# 3. Move dotfiles, with backup if necessary
+# 3. Copy dotfiles into place, backing up anything they replace
 
-echo "Moving dotfiles to $HOME and dotdirs to $HOME/.config"
+BACKUP_FOLDER="$HOME/.dotfiles_backup/$(date +%Y%m%d_%H%M%S)"
+mkdir -p "$HOME/.config" "$BACKUP_FOLDER"
+echo "Installing dotfiles (backups go to $BACKUP_FOLDER)"
 
-if [ ! -d "$HOME/.config" ]; then
-    mkdir --path "$HOME/.config"
-fi
-
-BACKUP_FOLDER="backup_$(date +%Y%m%d_%H%M%S)"
-mkdir "$BACKUP_FOLDER"
-
-for file in "${DOTFILES[@]}"; do
-    if [[ -f "$HOME/$file" ]]; then
-        mv "$HOME/$file" "$BACKUP_FOLDER/$file"
+place() { # place <source in repo> <target path>
+    local src="$1" dst="$2"
+    if [[ ! -e "$src" ]]; then
+        echo "Missing $src in the repo, skipping"
+        return
     fi
-    if [[ ! -f "$file" ]]; then
-        echo "File $file not found! Bad download?"
-    else
-        cp "$file" -t "$HOME"
+    if [[ -e "$dst" ]]; then
+        mkdir -p "$BACKUP_FOLDER/$(dirname "${dst#"$HOME"/}")"
+        mv "$dst" "$BACKUP_FOLDER/${dst#"$HOME"/}"
     fi
-done
+    mkdir -p "$(dirname "$dst")"
+    cp -r "$src" "$dst"
+}
 
-for dir in "${DOTDIRS[@]}"; do
-    if [[ -d "$HOME/.config/$dir" ]]; then
-        mv "$HOME/.config/$dir" -t "$BACKUP_FOLDER"
-    fi
-    if [[ ! -d "$dir" ]]; then
-        echo "Directory $dir not found! Bad download?"
-    else
-        cp -r "$dir" -t "$HOME/.config"
-    fi
+for f in "${DOTFILES[@]}";    do place "$DOTFILES_DIR/$f" "$HOME/$f"; done
+for d in "${CONFIG_DIRS[@]}"; do place "$DOTFILES_DIR/$d" "$HOME/.config/$d"; done
+for pair in "${EXTRA_DIRS[@]}"; do
+    place "$DOTFILES_DIR/${pair%%:*}" "$HOME/${pair#*:}"
 done
 
 # 4. Final tweaks
 
-echo "Putting some custom commands..."
-cp -r ".custom_commands" -t "$HOME"
-
 echo "Updating font cache..."
 fc-cache -fv &> /dev/null
 
-if [[ "$SHELL" != "/bin/zsh" ]]; then
+if [[ "$(basename "$SHELL")" != "zsh" ]]; then
     echo "Changing shell to zsh..."
-    chsh -s /bin/zsh
+    chsh -s "$(command -v zsh)"
 fi
 
 echo "Configuring LightDM..."

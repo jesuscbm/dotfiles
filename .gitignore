@@ -1,4 +1,15 @@
+# Large third-party binaries kept in ~/.custom_commands but not versioned
 .custom_commands/mdcat
 .custom_commands/typst
 .custom_commands/checkstyle
-update_dotfiles.sh
+.custom_commands/spt
+.custom_commands/trash
+.custom_commands/google-java-format
+
+# Build output / runtime state
+a.out
+*.bak
+*.session
+venv/
+backup_*/
+applications/mimeinfo.cache

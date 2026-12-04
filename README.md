@@ -19,12 +19,16 @@ The dotfiles include an installation script. This script has been tested in an A
 ./install.sh
 ```
 
+Anything it replaces is moved to `~/.dotfiles_backup/<timestamp>/`.
+
+To pull changes made on the live system back into the repo, run `./update_dotfiles.sh`. Both scripts read the list of managed files from `manifest.sh`, so that's the only place to add or remove a config.
+
 This script will not entirely install the RICE, as the icons, wallpapers and some other external resources don't belong to me.
 
 ## Included
 
 - Battery notifications
-- Cmus and RMPC notifications
+- RMPC notifications
 - Modules for polybar:
   - Stock tracker
   - Music
@@ -33,6 +37,7 @@ This script will not entirely install the RICE, as the icons, wallpapers and som
   - Windows
   - The rest are totally gh0stzk's
 - Nvim configuration
+- Lock screen with i3lock (random blurred wallpaper)
 - Rofi menus:
   - Power menu
   - Screenshot menu

@@ -1,0 +1,5 @@
+set selection-clipboard clipboard
+set guioptions ""
+set statusbar-home-tilde true
+set window-title-basename true
+map i recolor

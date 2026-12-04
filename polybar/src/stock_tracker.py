@@ -12,8 +12,6 @@ Inspired in: Polystock by Zachary Ashen. His is great I just don't like yahoo_fi
 import argparse
 import yfinance as yf
 
-import yfinance as yf
-
 def printTicker(ticker: str):
     stock = yf.Ticker(ticker)
     
@@ -33,7 +31,7 @@ def printTicker(ticker: str):
 
     # Colors are my palette's. Icons are Material Design Icon's
     if percent > 0:
-        print(f"%{{F#9ece6a}} {ticker}: {percent:.2f}% %{{F-}}", end="")
+        print(f"%{{F#9ece6a}} {ticker}: {percent:.2f}% %{{F-}}", end=" ")
     elif percent < 0:
         print(f"%{{F#F7768E}} {ticker}: {percent:.2f}% %{{F-}}", end=" ")
     else:
@@ -62,5 +60,7 @@ for ticker in tickers:
         printTicker(ticker)
     except Exception as e:
         print(e)
-        print(f"%{{F#7dcfff}}%{{F-}}")
+        print(f"%{{F#7dcfff}}%{{F-}}")
         exit(1)
+
+print()

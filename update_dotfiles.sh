@@ -1,23 +1,25 @@
 #!/usr/bin/env bash
+# Pull the live config from $HOME back into this repo.
+set -euo pipefail
+cd "$(dirname "$0")"
+source ./manifest.sh
 
-DOTFILES=( "$HOME/.zshrc" "$HOME/.lscolors" "$HOME/.bashrc" "$HOME/.clang-format" "$HOME/.Xresources" "$HOME/.gtkrc-2.0")
-DOTDIRS=( "$HOME/.custom_commands" "$HOME/.config/zotify" "$HOME/.config/nvim" "$HOME/.config/kitty" "$HOME/.config/bspwm" "$HOME/.config/picom" "$HOME/.config/polybar" "$HOME/.config/dunst" "$HOME/.config/cmus" "$HOME/.config/gsimplecal" "$HOME/.config/btop" "$HOME/.config/lf" "$HOME/.config/rofi" "$HOME/.config/gtk-2.0" "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0" "$HOME/.config/neofetch" "$HOME/.config/fastfetch" "$HOME/.config/cava" "$HOME/.config/rmpc" "$HOME/.config/mpd" "$HOME/.local/share/applications" )
+excludes=()
+for e in "${RSYNC_EXCLUDES[@]}"; do excludes+=(--exclude="$e"); done
 
-for i in "${DOTFILES[@]}"; do
-    echo "Copying $(basename "$i") file"
-    rsync -av "$i" .
+for f in "${DOTFILES[@]}"; do
+    [[ -f "$HOME/$f" ]] && rsync -a "$HOME/$f" "./$f"
 done
 
-for i in "${DOTDIRS[@]}"; do
-    dest="./$(basename "$i")"
-    echo "Copying $(basename "$i") directory"
-    rsync -av --delete \
-        --exclude=".git" \
-        --exclude="credentials.json" \
-        --exclude="venv" \
-        --exclude="log" \
-        --exclude="mpd.db" \
-        --exclude="mpdstate" \
-        --exclude="tag_cache" \
-        "$i"/ "$dest"
+for d in "${CONFIG_DIRS[@]}"; do
+    [[ -d "$HOME/.config/$d" ]] || { echo "skip: ~/.config/$d missing"; continue; }
+    rsync -a --delete "${excludes[@]}" "$HOME/.config/$d/" "./$d/"
 done
+
+for pair in "${EXTRA_DIRS[@]}"; do
+    repo="${pair%%:*}" target="${pair#*:}"
+    [[ -d "$HOME/$target" ]] || continue
+    rsync -a --delete "${excludes[@]}" "$HOME/$target/" "./$repo/"
+done
+
+git status --short

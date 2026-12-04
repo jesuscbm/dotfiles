@@ -5,6 +5,6 @@ case "$chosen" in
 	" Restart") reboot ;;
      "󰤄 Suspend") systemctl suspend ;;
     " Log out") pkill -15 bspwm;;
-    " Lock") betterlockscreen -l ;;
+    " Lock") ~/.config/i3lock/lock.sh & ;;
 	*) exit 1 ;;
 esac

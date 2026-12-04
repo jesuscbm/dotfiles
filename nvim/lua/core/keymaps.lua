@@ -58,11 +58,14 @@ map("n", "<leader>q", vim.diagnostic.setloclist, { desc = "Open diagnostic [Q]ui
 -- Replaces the clunky Vimscript VisualSelection function with pure Lua logic
 local function visual_search(direction)
     return function()
-        vim.cmd('noau normal! "vy"')
-        local text = vim.fn.escape(vim.fn.getreg('v'), '\\/.*$^~[]')
-        text = text:gsub("\n$", "")
-        vim.fn.setreg('/', text)
-        vim.cmd('normal! ' .. direction .. text .. '<CR>')
+        vim.cmd('noau normal! "vy')
+        local text = vim.fn.getreg('v'):gsub("\n$", "")
+        -- \V = very nomagic: only "\" and "/" need escaping; newlines become \n
+        local pattern = "\\V" .. vim.fn.escape(text, "\\/"):gsub("\n", "\\n")
+        vim.fn.setreg('/', pattern)
+        vim.v.searchforward = direction == '/' and 1 or 0
+        vim.o.hlsearch = true
+        pcall(vim.cmd, 'normal! n')
     end
 end
 map("x", "*", visual_search('/'), { desc = "Search forward for visual selection" })
@@ -81,6 +84,6 @@ vim.api.nvim_create_autocmd("TextYankPost", {
     desc = "Highlight when yanking (copying) text",
     group = vim.api.nvim_create_augroup("kickstart-highlight-yank", { clear = true }),
     callback = function()
-        vim.highlight.on_yank()
+        vim.hl.on_yank()
     end,
 })

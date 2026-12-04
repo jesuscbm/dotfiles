@@ -1,13 +1,31 @@
 return {
     -- Better syntax highlighting (Essential for C)
+    -- NOTE: the `main` branch is a rewrite: setup() no longer accepts
+    -- ensure_installed/highlight/indent. Parsers are installed with install()
+    -- and highlighting/indent are enabled per-buffer via a FileType autocmd.
     {
         "nvim-treesitter/nvim-treesitter",
+        branch = "main",
+        lazy = false, -- main branch does not support lazy-loading
         build = ":TSUpdate",
         config = function()
-            require("nvim-treesitter").setup({
-                ensure_installed = { "c", "cpp", "lua", "vim", "vimdoc", "bash", "make" },
-                highlight = { enable = true },
-                indent = { enable = true },
+            local ts = require("nvim-treesitter")
+            ts.setup()
+            ts.install({
+                "c", "cpp", "lua", "vim", "vimdoc", "bash", "make",
+                "python", "markdown", "markdown_inline", "yaml", "json",
+            })
+
+            vim.api.nvim_create_autocmd("FileType", {
+                group = vim.api.nvim_create_augroup("user-treesitter", { clear = true }),
+                callback = function(args)
+                    local lang = vim.treesitter.language.get_lang(args.match)
+                    if not lang or not vim.treesitter.language.add(lang) then
+                        return -- no parser installed for this filetype
+                    end
+                    pcall(vim.treesitter.start, args.buf, lang)
+                    vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+                end,
             })
         end,
     },

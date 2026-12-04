@@ -186,11 +186,10 @@ if ! shopt -oq posix; then
 fi
 
 eval "$(zoxide init bash)"
-alias lf='lfcd'
-alias ll='exa -l'
-alias la='exa -a'
-alias l='exa'
-alias ls='exa'
+alias ll='eza -l'
+alias la='eza -a'
+alias l='eza'
+alias ls='eza'
 alias tonto='echo no hablas de nacho, eso esta claro'
 alias givemeass='objdump -drwC -Mintel'
 alias nv="nvim"
@@ -200,7 +199,7 @@ alias pls=sudo
 alias thanks='echo de nada'
 alias greprec='grep -rn . -e'
 alias kittyconf='nv ~/.config/kitty/kitty.conf'
-alias py="python3.8"
+alias py="python3"
 alias heaviestfiles="sudo find / -type f -size +500M 2>/dev/null | xargs du -h | sort -hr | head -20"
 alias brainrot="mpv --vo=kitty --really-quiet ~/.local/share/nvim/lazy/brainrot.nvim/brainrot.mp4"
 alias image="kitty +kitten icat"

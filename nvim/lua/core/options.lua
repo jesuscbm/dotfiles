@@ -34,3 +34,16 @@ if os.getenv("SSH_TTY") or os.getenv("SSH_CLIENT") then
         },
     }
 end
+
+-- Dedicated Python venv for Neovim's python3 provider (pynvim, jupyter_client,
+-- jupytext, ...). Used by molten-nvim / jupytext.nvim for .ipynb support.
+-- Recreate with:
+--   python3 -m venv ~/.virtualenvs/neovim
+--   ~/.virtualenvs/neovim/bin/pip install pynvim jupyter_client ipykernel jupytext nbformat cairosvg pyperclip pillow
+local nvim_venv = vim.fn.expand("~/.virtualenvs/neovim")
+if vim.fn.executable(nvim_venv .. "/bin/python") == 1 then
+    vim.g.python3_host_prog = nvim_venv .. "/bin/python"
+    -- Append (not prepend) so project venvs/pyenv keep priority; this only
+    -- makes `jupytext` reachable as a fallback.
+    vim.env.PATH = vim.env.PATH .. ":" .. nvim_venv .. "/bin"
+end
