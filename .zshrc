@@ -1,4 +1,3 @@
-# zmodload zsh/zprof
 # Clone zcomet if necessary
 if [[ ! -f ${ZDOTDIR:-${HOME}}/.zcomet/bin/zcomet.zsh ]]; then
     command git clone https://github.com/agkozak/zcomet.git ${ZDOTDIR:-${HOME}}/.zcomet/bin
@@ -60,10 +59,6 @@ setopt interactive_comments # allow comments in shell
 setopt prompt_sp # autoclean blanklines
 stty stop undef # disable accidental ctrl s
 
-# You may need to manually set your language environment
-export LANG=en_US.UTF-8
-
-
 # autoload -U colors && colors
 
 # Command prompt
@@ -117,11 +112,8 @@ alias brainrot="mpv --vo=kitty --really-quiet ~/.local/share/nvim/lazy/brainrot.
 alias image="kitty +kitten icat"
 alias diffk="kitty +kitten diff"
 alias myip="curl http://ipecho.net/plain; echo"
-alias danisay="fortune | tr '\\n' ' ' | xargs -I{} -0 dsay \"{}\""
 alias zotyalbum='zotify --output "new/{artist}/{album}/{track_number}-{artists} - {song_name}"'
 alias rt='trash'
-alias changewp='feh --bg-fill -z --recursive Downloads/.wallpapers2/'
-alias dmenu="dmenu -nb #1a1b26 -nf #c0caf5 -sb #bb9af7 -sf #15161e -i -fn 'FiraCode Nerd Font:size=11'"
 alias c=clear
 alias g=git
 alias incognito="if [[ -z \$HISTFILE ]]; then HISTFILE=$HISTFILE; else unset HISTFILE; fi"
@@ -136,56 +128,18 @@ bindkey "^[[3;5~" kill-word	# Ctrl + Delete
 
 bindkey -e # emacs mode
 
-#PATH variable
-export PATH=$PATH:~/.custom_commands
-
-# PLUGIN config
-ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=2"
-
-# COWSAY at start (if wide enough)
-# selection=$(echo "actually alpaca beavis.zen blowfish bong bud-frogs bunny cheese cower cupcake daemon default dragon dragon-and-cow elephant elephant-in-snake eyes flaming-sheep fox ghostbusters head-in hellokitty kiss kitty koala kosh llama luke-koala mech-and-cow meow milk moofasa moose mutilated ren sheep skeleton small stegosaurus stimpy supermilker surgery sus three-eyes turkey turtle tux udder vader vader-koala www" | cut -d " " -f $(($RANDOM % 51 + 1)))
-#
-# if [[ $COLUMNS -ge 70 ]]; then
-# 	#    if [[ $(($RANDOM % 2 )) -eq 1 ]]; then
-# 	# fortune | tr '\n' ' ' | cowsay -f $selection
-# 	#    else
-# 	# fortune | tr '\n' ' ' | cowthink -f $selection
-# 	#    fi
-#     fastfetch
-#     echo
-# fi
-
 # ZOXIDE setup
 eval "$(zoxide init zsh)"
 
-# Enviroment variables
+# Environment
 export EDITOR="nvim"
 export TERMINAL="kitty"
 export BROWSER="librewolf"
 export MANPAGER='nvim +Man!'
+export PATH="$PATH:$HOME/.custom_commands:$HOME/.local/bin"
 
-# export JAVA_HOME=/home/jesus/jdk-23.0.2
-# export PATH=$JAVA_HOME/bin:$PATH
-
-# Created by `pipx` on 2025-05-17 01:22:11
-export PATH="$PATH:$HOME/.local/bin"
-
-# pyenv asqueroso (Arch only; on NixOS use direnv + nix develop or uv)
-if [[ -d $HOME/.pyenv ]]; then
-    export PATH="$HOME/.pyenv/bin:$PATH"
-    eval "$(pyenv init -)"
-fi
-
-# direnv: loads per-project environments from .envrc
-command -v direnv >/dev/null && eval "$(direnv hook zsh)"
-
-# zprof
+# direnv: loads per-project environments from .envrc (use flake / use nix)
+eval "$(direnv hook zsh)"
 
 # CoJudge CLI
 alias cojudge='node $HOME/Desktop/Programming/cojudge/bin/cojudge'
-
-# GCloud CLI Completion
-[[ -r /opt/google-cloud-cli/completion.zsh.inc ]] && source /opt/google-cloud-cli/completion.zsh.inc
-
-# opencode
-export PATH=$HOME/.opencode/bin:$PATH

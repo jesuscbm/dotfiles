@@ -1,7 +1,0 @@
-[Desktop Entry]
-Name=Game 389176180877688832
-Exec=xdg-open steam://rungameid/334920 %u
-Type=Application
-NoDisplay=true
-Categories=Discord;Games;
-MimeType=x-scheme-handler/discord-389176180877688832;

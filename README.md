@@ -1,60 +1,63 @@
 # My dotfiles
 
-## Description
+NixOS + home-manager setup for my ThinkPad T15: **niri** (scrollable tiling Wayland compositor)
+with **Dux Shell** for the bar, launcher, notifications and lock screen. Tokyo Night everywhere.
 
-Dotfiles for my Linux setup, using Arch, BSPWM and polybar among other things.
-Meant for my personal use, but feel free to take what you want.
+The old Arch + bspwm + polybar setup lives on in the [`arch-bspwm-final`](../../tree/arch-bspwm-final) tag.
 
-![Desktop](./media/desktop.png)
+## Layout
 
-![Btop and some windows](./media/btop.png)
+| Path | What |
+|---|---|
+| `flake.nix` | Inputs (nixos-26.11, home-manager, sops-nix) and the `t15` host |
+| `nix/hosts/t15/` | System config: boot, hardware, desktop, services |
+| `nix/home/` | home-manager: packages, theming, mpd/syncthing, and links for the configs below |
+| `niri/` | Compositor config and keybinds |
+| `kitty/`, `nvim/`, `rofi/`, `btop/`, `fastfetch/`, `rmpc/`, `zathura/` | App configs |
+| `.zshrc`, `.lscolors`, `.tmux.conf`, `.clang-format` | Home dotfiles |
+| `.custom_commands/` | Small scripts on `$PATH` |
+| `applications/` | Extra `.desktop` launchers |
 
-https://github.com/user-attachments/assets/34e2275c-c201-47fc-9f09-97fde775025f
+Configs are plain files linked into `~/.config` with `mkOutOfStoreSymlink`, so editing them
+takes effect right away. Nix only decides *what is installed*, not how each app is configured.
 
-## Installation
-
-The dotfiles include an installation script. This script has been tested in an Arch VM with no DE, but it should work on any system. The script must not be run as root, and will prompt a password. To set up the system, on your newly installed Arch machine run:
+## Usage
 
 ```bash
-./install.sh
+nh os switch            # apply changes to nix/
+nh os test              # try them without making them the boot default
+nh os switch --update   # update flake inputs and upgrade
+nh search <name>        # find a package
 ```
 
-Anything it replaces is moved to `~/.dotfiles_backup/<timestamp>/`.
+Rollback: pick an older generation in the GRUB menu, or `sudo nixos-rebuild switch --rollback`.
 
-To pull changes made on the live system back into the repo, run `./update_dotfiles.sh`. Both scripts read the list of managed files from `manifest.sh`, so that's the only place to add or remove a config.
+Fresh install: see `INSTALL.md` in the migration kit, or in short: boot the NixOS ISO, mount the
+target at `/mnt`, clone this repo to `/mnt/home/jesus/dotfiles`, replace
+`nix/hosts/t15/hardware-configuration.nix` with `nixos-generate-config --show-hardware-config`,
+`git add -A`, then `nixos-install --flake /mnt/home/jesus/dotfiles#t15`.
 
-This script will not entirely install the RICE, as the icons, wallpapers and some other external resources don't belong to me.
+## Keybinds (niri)
 
-## Included
+`Super+Shift+/` shows them all. The main ones carry over from bspwm:
 
-- Battery notifications
-- RMPC notifications
-- Modules for polybar:
-  - Stock tracker
-  - Music
-  - Bluetooth
-  - Updates
-  - Windows
-  - The rest are totally gh0stzk's
-- Nvim configuration
-- Lock screen with i3lock (random blurred wallpaper)
-- Rofi menus:
-  - Power menu
-  - Screenshot menu
-  - Windows menu
-  - Notes menu
-  - Quick Calculator
-- Screen recording with ffmpeg
-- Neofetch and Fastfetch configs
-- Zshrc and cool prompt
+| Keys | Action |
+|---|---|
+| `Super+Return` / `Super+T` | Terminal (kitty) |
+| `Super+W` / `Super+F` | Browser / file manager |
+| `Super+Space` | Launcher |
+| `Super+arrows` / `Super+Shift+arrows` | Focus / move |
+| `Super+Ctrl+arrows` | Resize |
+| `Super+1..0` / `Super+Shift+1..0` | Go to / send to workspace |
+| `Alt+Return` | Maximize column |
+| `Super+A` | Overview |
+| `Super+L` / `Super+X` | Lock / power menu |
+| `Super+C` | Clipboard history |
+| `Super+P` / `Super+M` / `Super+N` | Puzzles / calculator / notes (rofi) |
 
 ## Credits
 
-I have taken inspiration and code from many projects, too many to remember, but special mention to:
-
-- [gh0stzk dotfiles](https://github.com/gh0stzk/dotfiles). Took emilia's rice as a base for many things
-- [FlatRemix Icons](https://github.com/daniruiz/flat-remix), [BreezeX mouse](https://www.pling.com/p/1538515/), [TokyoNight theme](https://gist.github.com/CondensedMilk7/d1f10cd18e4583168c720d378b619d19)
-- [w8ste's Rofi theme](https://github.com/w8ste/Tokyonight-rofi-theme)
-- [sdhand's picom](https://github.com/sdhand/picom)
-- [jbirnick's polybar timer](https://github.com/jbirnick/polybar-timer)
-- [ttys3's kitty config](https://github.com/ttys3/my-kitty-config)
+- [niri](https://github.com/niri-wm/niri), [DankMaterialShell / Dux Shell](https://github.com/AvengeMedia/DankMaterialShell)
+- [Tokyo Night GTK theme](https://github.com/Fausto-Korpsvart/Tokyonight-GTK-Theme), [Flat Remix icons](https://github.com/daniruiz/flat-remix), [BreezeX cursor](https://www.pling.com/p/1538515/)
+- [w8ste's Rofi theme](https://github.com/w8ste/Tokyonight-rofi-theme), [ttys3's kitty config](https://github.com/ttys3/my-kitty-config)
+- The Arch era took a lot from [gh0stzk's dotfiles](https://github.com/gh0stzk/dotfiles)

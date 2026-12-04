@@ -1,18 +1,8 @@
-# Large third-party binaries kept in ~/.custom_commands but not versioned
-.custom_commands/mdcat
-.custom_commands/typst
-.custom_commands/checkstyle
-.custom_commands/spt
-.custom_commands/trash
-.custom_commands/google-java-format
-
-# Build output / runtime state
-a.out
-*.bak
-*.session
-venv/
-backup_*/
-applications/mimeinfo.cache
-
-# Files Dux Shell generates inside the linked niri config
+# Generated at runtime inside linked config dirs
 niri/dms/
+applications/mimeinfo.cache
+kitty/*.bak
+
+# Build output
+a.out
+result
