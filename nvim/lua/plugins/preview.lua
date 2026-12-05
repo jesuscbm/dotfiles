@@ -4,7 +4,11 @@ return {
     "iamcco/markdown-preview.nvim",
     cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
     ft = { "markdown" },
-    build = function() vim.fn["mkdp#util#install"]() end,
+    -- prebuilt binaries don't run on NixOS; use the node fallback with deps installed
+    build = "cd app && yarn install --frozen-lockfile",
+    init = function()
+      vim.g.mkdp_browser = "librewolf"
+    end,
     keys = {
       { "<leader>mp", "<cmd>MarkdownPreviewToggle<cr>", desc = "Toggle Markdown Preview" },
     },

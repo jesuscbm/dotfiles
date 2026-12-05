@@ -151,7 +151,7 @@ in
     gcc gdb valgrind cmake gnumake ninja pkg-config ccache clang-tools universal-ctags cscope
     rustup nodejs yarn pnpm python3 uv jdk maven checkstyle google-java-format
     antigravity-cli # agy: theme + status line in ~/.gemini/antigravity-cli/settings.json
-    gh git-lfs lazygit radare2 cutter hugo ollama google-cloud-sdk awscli2 docker-compose qemu
+    gh git-lfs lazygit radare2 cutter hugo ollama google-cloud-sdk awscli2 docker-compose qemu perf
 
     # security & networking
     nmap wireshark mtr traceroute whois dig socat netcat-openbsd hping arp-scan gobuster
