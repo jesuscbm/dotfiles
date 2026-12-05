@@ -178,9 +178,11 @@
     enableGlobalCompInit = false;
     promptInit = "";
   };
-  # Typing a missing command says which package has it; `, <cmd>` runs it once without
-  # installing (comma). Both read the prebuilt index from the nix-index-database input.
-  programs.nix-index.enable = true;
+  # `, <cmd>` runs a program once without installing it (comma), `nix-locate bin/<cmd>` says
+  # which package has it. Both read the prebuilt index from the nix-index-database input.
+  # The shells' not-found hook is off: it ran nix-locate (~3 s) on every typo. The rcs print
+  # a hint to use comma instead.
+  programs.nix-index = { enable = true; enableZshIntegration = false; enableBashIntegration = false; };
   programs.nix-index-database.comma.enable = true;
   programs.steam.enable = true;
   programs.wireshark = { enable = true; package = pkgs.wireshark; };

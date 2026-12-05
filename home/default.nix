@@ -11,7 +11,7 @@ let
   # ~/dotfiles/<dir> -> ~/.config/<dir>
   configDirs = [ "niri" "dms" "kitty" "nvim" "btop" "fastfetch" "zathura" ];
   # ~/dotfiles/<file> -> ~/<file>
-  homeFiles = [ ".zshrc" ".lscolors" ".tmux.conf" ".clang-format" ];
+  homeFiles = [ ".zshrc" ".bashrc" ".lscolors" ".tmux.conf" ".clang-format" ];
 
   # Shell-generated purple colours + the same 2px corners as the shell and niri. Switches and
   # radio buttons keep their round shapes on purpose.
@@ -143,7 +143,7 @@ in
     sgt-puzzles # .custom_commands/menu-puzzles
 
     # shell & CLI
-    neovim tree-sitter ripgrep fd fzf eza zoxide jq tealdeer ncdu tmux trash-cli
+    neovim tree-sitter ripgrep fd fzf eza zoxide jq ncdu tmux trash-cli libqalculate
     vivid fastfetch btop nix-output-monitor
     yt-dlp ffmpeg mpv rmpc mpc pandoc typst mdcat hyperfine rclone
 
@@ -189,6 +189,39 @@ in
     ${pkgs.jq}/bin/jq '.enabledThemes = ((.enabledThemes // []) + ["dank-discord.css", "square.css"] | unique)' "$f" > "$f.tmp" \
       && run mv "$f.tmp" "$f"
   '';
+
+  # delta: git's pager, using the bat theme above. Lives in ~/.config/git/config; git reads it
+  # alongside the hand-kept ~/.gitconfig. Added lines on the accent container, removed ones on
+  # the error colour mixed into the background.
+  programs.git.enable = true;
+  programs.delta = {
+    enable = true;
+    enableGitIntegration = true;
+    options = let
+      ch = c: i: lib.fromHexString (builtins.substring i 2 c);
+      hex2 = n: let h = lib.toLower (lib.toHexString n); in if n < 16 then "0" + h else h;
+      mix = a: b: t: "#" + lib.concatMapStrings (i: hex2 (builtins.floor (ch a i * (1 - t) + ch b i * t))) [ 1 3 5 ];
+    in with palette; {
+      syntax-theme = "purple";
+      navigate = true; # n / N jump between files
+      line-numbers = true;
+      line-numbers-zero-style = outline;
+      line-numbers-minus-style = error;
+      line-numbers-plus-style = primary;
+      plus-style = "syntax ${primaryContainer}";
+      plus-emph-style = "syntax ${mix primaryContainer primary 0.35}";
+      minus-style = "syntax ${mix background error 0.18}";
+      minus-emph-style = "syntax ${mix background error 0.35}";
+      file-style = "${primary} bold";
+      file-decoration-style = "${outlineVariant} ul";
+      hunk-header-style = "line-number syntax";
+      hunk-header-line-number-style = primary;
+      hunk-header-decoration-style = "${outlineVariant} box";
+    };
+  };
+
+  # tldr pages, refreshed in the background by a systemd user timer (enableAutoUpdates).
+  programs.tealdeer.enable = true;
 
   programs.home-manager.enable = true;
 }
