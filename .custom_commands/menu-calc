@@ -1,5 +1,0 @@
-#!/usr/bin/env bash
-# Super+M: evaluate an expression with bc and show the result as a notification.
-expr=$(dms dmenu --prompt-only --disable-history -p "Calculator") || exit 1
-result=$(bc -l <<< "$expr") && [ -n "$result" ] || exit 1
-notify-send "Calculator" "$(printf '%.4f' "$result")" -r 72364

@@ -106,5 +106,6 @@
   "clockFormat": "24h",
   "enableFprint": true,
   "fontFamily": "Atkinson Hyperlegible",
-  "wellbeingEnabled": false
+  "wellbeingEnabled": false,
+  "osdKeyboardLayoutEnabled": true
 }

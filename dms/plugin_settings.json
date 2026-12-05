@@ -7,6 +7,17 @@
     "useAccentColor": false,
     "tabularNumbers": true
   },
-  "timer": { "enabled": true },
-  "screenRecorder": { "enabled": true }
+  "timer": {
+    "enabled": true
+  },
+  "screenRecorder": {
+    "enabled": true
+  },
+  "calculator": {
+    "enabled": true,
+    "trigger": "="
+  },
+  "emojiPicker": {
+    "enabled": true
+  }
 }

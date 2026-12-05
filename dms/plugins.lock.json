@@ -1,6 +1,15 @@
 {
   "lockfileVersion": 1,
   "plugins": {
+    "calculator": {
+      "repo": "https://github.com/rochacbruno/DankCalculator",
+      "commit": "de63b2a40b823d6c08fb17dcf772251cf697e1e6"
+    },
+    "emojiPicker": {
+      "repo": "https://github.com/hthienloc/dms-plugins",
+      "path": "emojiPicker",
+      "commit": "af2113193ce0a0b706426b529bda4bdc0097fcb3"
+    },
     "intervalCommand": {
       "repo": "https://github.com/corcoran/dms-interval-command",
       "commit": "6d071ad7795a0fbf5304cc760ef98083780fd1f5"
@@ -12,7 +21,7 @@
     "timer": {
       "repo": "https://github.com/hthienloc/dms-plugins",
       "path": "timer",
-      "commit": "57e2d433a752066e8c859a87601248267a49a6f7"
+      "commit": "af2113193ce0a0b706426b529bda4bdc0097fcb3"
     }
   }
 }
