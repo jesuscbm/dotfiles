@@ -102,14 +102,23 @@
   programs.appimage = { enable = true; binfmt = true; }; # run .AppImage files directly
 
   # ---------- Secrets (sops-nix) ----------
-  # Encrypted secrets go in ~/dotfiles/secrets/, so the repo can stay public. The machine's age
-  # key is created on first boot at the path below. Example, once secrets/t15.yaml exists:
-  #   sops.defaultSopsFile = ../secrets/t15.yaml;
-  #   sops.secrets.nextdns-id = { };   # readable at /run/secrets/nextdns-id
+  # Encrypted secrets live in ~/dotfiles/secrets/, so the repo can stay public. Recipients are in
+  # .sops.yaml: jesus's key (~/.config/sops/age/keys.txt, for `sops secrets/t15.yaml`) and the
+  # machine key below, which decrypts them at boot into /run/secrets.
   sops.age = {
     keyFile = "/var/lib/sops-nix/key.txt";
     generateKey = true;
     sshKeyPaths = [ ];
+  };
+  sops.defaultSopsFile = ../secrets/t15.yaml;
+  sops.secrets.git-smtp-pass = { };
+  # Gmail app password for `git send-email`; ~/.gitconfig pulls this in with [include].
+  sops.templates."git-sendemail.conf" = {
+    owner = "jesus";
+    content = ''
+      [sendemail]
+      	smtpPass = ${config.sops.placeholder.git-smtp-pass}
+    '';
   };
 
   # ---------- Desktop ----------

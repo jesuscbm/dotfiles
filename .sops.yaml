@@ -1,0 +1,9 @@
+# Recipients for secrets/: jesus (edit with `sops secrets/t15.yaml`, key in ~/.config/sops/age/)
+# and the t15 machine key (/var/lib/sops-nix/key.txt, decrypts at boot into /run/secrets).
+keys:
+  - &jesus age10k6aqmqqacfssz5ee8h6fmw275u8dx356dl34xtg6ta2hcw9mc2sluf77t
+  - &t15 age1km6r072nmqgvtvvgmy6ct3vtvheu9wfqzgdcl0tlnqt2rq3hcv0q4xc8se
+creation_rules:
+  - path_regex: ^secrets/[^/]+\.yaml$
+    key_groups:
+      - age: [*jesus, *t15]
